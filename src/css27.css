@@ -1,6 +1,0 @@
-/* v34 one Me page */
-.pg-me .tsl{display:flex!important;flex-direction:column;gap:10px;overflow-y:auto!important;overflow-x:hidden!important;scroll-snap-type:none!important;grid-template-rows:none;height:auto;flex:1 1 auto;min-height:0}
-.pg-me .tsl>.ts{width:100%;flex:none;display:block}
-.pg-me .ts .card,.pg-me .ts .sp{height:auto!important;max-height:none!important;overflow:visible!important}
-.pg-me .ts *{zoom:1!important}
-.mdots{display:none!important}
