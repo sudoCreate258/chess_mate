@@ -1,4 +1,4 @@
-const {chromium}=require('./lib/pw');
+const {chromium}=require('../lib/pw');
 (async()=>{const b=await chromium.launch();
 const p=await (await b.newContext({viewport:{width:390,height:780}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.addInitScript(()=>{window.__lt=[];try{new PerformanceObserver(l=>l.getEntries().forEach(e=>window.__lt.push(Math.round(e.duration)))).observe({entryTypes:['longtask']})}catch(e){}window.__prompts=[];window.claude={use:async()=>{const s=async(x,o)=>{window.__prompts.push(JSON.stringify(x));return {text:'Move 9 is where it turned. What were you thinking?'}};s.limits=async()=>({});s.json=s;return s}}});

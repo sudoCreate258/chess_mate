@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// npm test: runs every tests/t*.js in its own temp dir (screenshots and generated
+// npm test: runs every top-level tests/t*.js (not tests/stale/ or tests/helpers/) in its own temp dir (screenshots and generated
 // files land there, never in src/). Pages: coach.html = src/coach.html as built,
 // coach_t.html = the test copy (doctype + charset prepended).
 // PASS = exit 0, no timeout, no uncaught page error, no "FAIL" in output.

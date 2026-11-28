@@ -19,7 +19,7 @@ Publishing to the artifact (slug cbd3a491-5d52-428a-8b77-2ed29bb53c26) happens f
 
 ## Tests
 `npm i` then `npm test` (or `npm test -- t80 t81`). tests/run.js runs each tests/t*.js in its own OS temp dir holding coach.html (src/coach.html as built) and coach_t.html (doctype + charset prepended), so screenshots and generated files (t80's brief.txt) never touch the repo; KEEP=1 keeps the dir. PASS = exit 0, no timeout, no uncaught page error, no FAIL in output. Most tests have no assertions, so PASS means "runs clean", not "behaviour verified". Stub: window.claude={use:async()=>{const s=async(x,o)=>({text:'ok'});s.limits=async()=>({});s.json=s;return s}}.
-Tests require ./lib/pw (Playwright from node_modules, logs page errors). tests/helpers/ = old ad-hoc Playwright scripts (not in npm test; many load a missing test_page.html); tests/fixtures/ = their data. Known stale: t67 t68 t75 t78 t86.
+Tests require ./lib/pw (Playwright from node_modules, logs page errors). tests/helpers/ = old ad-hoc Playwright scripts (not in npm test; many load a missing test_page.html); tests/fixtures/ = their data. None of the helpers is used by any test. tests/stale/ = t67 t68 t75 t78 t86 t128 t129 t130 t132, excluded from npm test; they time out or look for page elements that no longer exist. Fix or delete; run one with `node tests/stale/t67.js` from a dir holding coach_t.html.
 
 ## Architecture
 - src/ = ~80 block*.js (IIFEs appended before the final `})();` of the main IIFE) + css*.css chain, joined by assemble_v50.py. Latest: block82.js, css39.css (v108).

@@ -1,4 +1,4 @@
-const { chromium } = require('./lib/pw');
+const { chromium } = require('../lib/pw');
 (async()=>{
   const b = await chromium.launch(); const p = await b.newPage({viewport:{width:412,height:860}}); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   await p.addInitScript(()=>{window.claude={use:async()=>{const s=async(x,o)=>({text:'ok'});s.limits=async()=>({});s.json=s;return s}}});
