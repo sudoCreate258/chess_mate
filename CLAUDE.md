@@ -8,6 +8,7 @@ Single-file HTML app for Mike's chess training (Soviet-school method, cognitive-
 - Long-term plan: modular provider registry (Lichess amirdalv13, chess.com amirdalv13_chess, PGN libraries).
 - Mike builds from a phone: test at 412x860.
 - Be compressed and analytical; push back when he is wrong.
+- Always republish to artifact cbd3a491-5d52-428a-8b77-2ed29bb53c26 using its latest base_version. Never create a new artifact; the existing one holds the user's database.
 
 ## Build (verified: reproduces dist byte-for-byte from a clean checkout)
     cd src && python3 assemble_v50.py      # writes src/coach.html
