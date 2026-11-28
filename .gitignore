@@ -2,3 +2,4 @@ node_modules/
 *.log
 src/coach_t.html
 *.tar.gz
+data/private/
