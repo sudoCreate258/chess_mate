@@ -1,0 +1,12 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const p=await b.newPage({viewport:{width:390,height:780}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.claude={use:async()=>null}});
+await p.goto('file://'+process.cwd()+'/coach_t.html');await p.waitForTimeout(3000);
+const tab=n=>p.evaluate(n=>{[...document.querySelectorAll('button')].find(x=>x.textContent.trim()===n).click()},n);
+const rb=()=>p.evaluate(()=>[...document.querySelector('.mribbon').children].map(c=>c.textContent||c.value).join(' | ')+' hidden='+document.querySelector('.mribbon').hidden+' line="'+document.querySelector('.mline').textContent.slice(0,60)+'"');
+await tab('Puzzles');await p.waitForTimeout(1500);console.log('puz',await rb());await p.screenshot({path:'t77a.png'});
+await p.evaluate(()=>[...document.querySelectorAll('.mrb')].find(x=>x.textContent==='Show solution'||/solution/i.test(x.textContent)).click());await p.waitForTimeout(800);console.log('after show',await rb());
+await tab('Spar');await p.waitForTimeout(1200);console.log('spar',await rb());await p.screenshot({path:'t77b.png'});
+await p.evaluate(()=>document.querySelector('.mrb.go').click());await p.waitForTimeout(1500);console.log('live',await rb());await p.screenshot({path:'t77c.png'});
+console.log(errs);await b.close()})();

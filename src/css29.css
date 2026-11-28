@@ -1,0 +1,15 @@
+/* v36: narrower curriculum cards, roomier editor, wider coach page */
+.train>*{flex:0 0 min(50%,200px)}
+.pfront{max-width:720px}
+.pfront .bwrap{width:min(100%,calc(100dvh - 440px),440px)}
+.pcomp textarea{min-height:76px;height:76px}
+.ppanel{min-height:100px}
+.pg-coach .thread{max-width:900px;width:100%;align-self:center}
+.pg-coach>*{max-width:900px}
+.pg-coach .thread .msg{flex:0 0 100%}
+.tday{display:flex;flex-direction:column;gap:6px;justify-content:center}
+.tday b{font:500 14px var(--font-d)}
+.tday .hol{color:var(--brass);font-size:12.5px;line-height:1.35}
+.tday .row2{display:flex;gap:6px;flex-wrap:wrap}
+.tday button{font:500 12.5px var(--font-b);padding:6px 10px;border-radius:8px;border:1px solid var(--fg);background:transparent;color:var(--fg);cursor:pointer}
+.tday button.go{background:var(--fg);color:var(--bg)}

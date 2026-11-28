@@ -1,0 +1,13 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const p=await (await b.newContext({viewport:{width:390,height:780}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.claude={use:async()=>{const s=async(x)=>({text:'ok'});s.limits=async()=>({});s.json=s;return s}}});
+await p.goto('file://'+process.cwd()+'/coach.html');await p.waitForTimeout(1500);
+await p.evaluate(()=>{window.__pace.set(5);window.__goPage(0);[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Spar').click();document.getElementById('vsLevel').selectedIndex=1;const d=document.getElementById('vsSide');d.value='w';d.dispatchEvent(new Event('change'));document.getElementById('vsNew').click()});
+await p.waitForTimeout(1500);
+console.log('pill',await p.evaluate(()=>document.querySelector('.pacepill').hidden+' '+document.querySelector('.pacepill .pt').textContent));
+await p.screenshot({path:'pc.png'});
+await p.waitForTimeout(5500);
+console.log('after',await p.evaluate(()=>window.__B.chess.history().join(' ')));
+await p.waitForTimeout(6000);
+console.log('later',await p.evaluate(()=>window.__B.chess.history().join(' ')),errs);await b.close()})();

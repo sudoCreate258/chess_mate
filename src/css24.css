@@ -1,0 +1,5 @@
+/* v27 spectrum heat */
+.spec{display:flex;align-items:center;gap:8px;margin:-1px 0 1px}
+.specbar{position:relative;flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,#e0301e,#f08a1c,#f2d21b,#4fb04a,#2aa6c9,#3a54c8,#7a3fb5)}
+.specmk{position:absolute;top:-3px;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:2px solid var(--bone);box-shadow:0 0 0 1px var(--pitch);transition:left .5s}
+.speclb{font-size:11px;white-space:nowrap;opacity:.85}

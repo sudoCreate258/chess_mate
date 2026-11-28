@@ -1,0 +1,12 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const p=await b.newPage({viewport:{width:400,height:880}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.claude={use:async n=>{if(n!=='sample')return null;return async(input,opts)=>{const t='Play Qxa5+. After Rxa5, play Rc1+, then Rxh1. White\'s rook has to recapture on a5, and that pulls it off the first rank. Rc1+ forks the king and the h1 rook, which is a deflection followed by a skewer-type shot. Then a long extra sentence to overflow the area.';opts&&opts.onText&&opts.onText({text:t,delta:t});return {text:t}}}}});
+await p.goto('file://'+process.cwd()+'/test_page.html');await p.waitForTimeout(2500);
+await p.evaluate(()=>{window.__goPage(1)});await p.waitForTimeout(600);
+await p.fill('#q','Look at the position on my board. FEN: r1bq1rk1/ppp2ppp/2n2n2/3pp3/1bPP4/2N1PN2/PP3PPP/R1BQKB1R w KQ - 0 1');await p.click('#send');await p.waitForTimeout(1500);
+await p.evaluate(()=>{window.__goPage(0)});await p.waitForTimeout(800);
+await p.selectOption('#sgMode','find').catch(()=>{});await p.waitForTimeout(500);
+await p.screenshot({path:'v42_a.png'});
+console.log(await p.evaluate(()=>{const pp=document.querySelector('.ppanel');return [pp.className,pp.getBoundingClientRect().height,[...pp.children].map(c=>(c.id||c.className)+':'+Math.round(c.getBoundingClientRect().height)+'x'+Math.round(c.getBoundingClientRect().width)+(getComputedStyle(c).display==='none'?' none':'')).join(' | ')]}),errs.join('|'));
+await b.close();})();

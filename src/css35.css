@@ -1,0 +1,41 @@
+/* v42: tall mode puts coach strip and drill panel side by side; coach text compact but readable */
+.pwrap.tall{flex-direction:row!important;align-items:stretch;gap:6px}
+.pwrap.tall>.pcoach{flex:0 0 37%!important;width:auto!important;min-width:128px;max-width:210px;min-height:0!important;flex-direction:column;align-items:flex-start;gap:4px;padding:6px 8px;overflow-y:auto}
+.pwrap.tall>.pcoach svg.av2{width:40px;height:44px}
+.pwrap.tall>.pcoach .bd{width:100%;gap:4px}
+.pwrap.tall>.pcoach .bd .bub{font-size:13px!important;line-height:1.35;-webkit-line-clamp:7;padding:5px 8px}
+.pwrap.tall>.pcoach .bd .bub.me{display:none}
+.pwrap.tall>.ppanel{flex:1 1 0;min-width:0}
+.pwrap.tall>.pcoach .bq{width:100%}
+@media (min-width:560px){.pwrap.tall>.pcoach{flex-basis:30%!important}}
+.pwrap.tall>.pcoach{flex-basis:33%!important;min-width:118px}
+.pwrap.tall>.pcoach .bd{justify-content:flex-start!important}
+.pwrap.tall .sight .pzctl{flex-wrap:wrap;overflow:visible}
+.pwrap.tall .sight .pzctl>*{white-space:normal}
+.pwrap.tall .sight #sgBoard{max-width:100%}
+.hang{position:relative;flex:none;min-height:50px;padding:2px 6px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.hang .hi{display:flex;gap:10px;align-items:flex-end;justify-content:center;transition:opacity .28s}
+.hang .hi.swap{opacity:0}
+.hang .hico{border:0;background:none;padding:0;cursor:pointer}.hang .hico svg{animation:hbob 3.2s ease-in-out infinite}
+.hang .hico.omega{filter:drop-shadow(0 0 4px #7a5cff)}
+@keyframes hbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.hang .hico svg{animation:none}}
+.hang .hcard{position:absolute;left:4px;right:4px;top:100%;margin-top:4px;z-index:30;background:var(--bg);border:1px solid var(--fg);border-radius:10px;padding:8px 10px;font:400 13px/1.35 var(--font-b);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.hang .hsub{margin:3px 0 6px;color:var(--muted)}
+.hang .hrow{display:flex;gap:8px}.hang .hrow button{font:500 12.5px var(--font-b);padding:5px 12px;border-radius:999px;border:1px solid var(--fg);background:none;color:var(--fg);cursor:pointer}
+.hang .hrow .hgo{background:var(--fg);color:var(--bg)}
+.hang{min-height:0;display:flex;justify-content:flex-start}
+.hang .hico.arrive{display:flex;align-items:flex-end;gap:8px;animation:hin .6s ease-out}
+.hang .hlab{font:500 12.5px var(--font-b);color:var(--fg);padding-bottom:6px;text-align:left}
+@keyframes hin{from{transform:translateX(-60px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.hang .hico.arrive{animation:none}}
+.hang .hico.arrive svg{width:46px;height:50px}
+.hang .hico.form-peak .hlab{font-weight:700}
+
+.hang{position:fixed;left:8px;right:8px;bottom:64px;top:auto;z-index:40;border:0;background:none;padding:0;min-height:0}
+.hang .hcard{position:static;margin:0;max-width:420px}
+.sgb-chal{position:absolute;top:0;right:10px;width:32px;height:33px;border:0;background:none;padding:0;cursor:pointer;z-index:13}
+.sgb-chal svg{width:32px;height:35px;display:block;animation:hbob 3.2s ease-in-out infinite}
+.sgb-chal.omega svg{filter:drop-shadow(0 0 4px #7a5cff)}
+.sgb-chal[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.sgb-chal svg{animation:none}}

@@ -1,0 +1,12 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const p=await b.newPage({viewport:{width:390,height:780}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.claude={use:async()=>{const s=async()=>({text:'ok'});s.limits=async()=>({});return s}}});
+await p.goto('file://'+process.cwd()+'/coach.html');await p.waitForTimeout(1200);
+await p.evaluate(()=>window.__goPage(1));await p.waitForTimeout(9000);
+console.log(await p.evaluate(()=>{const r=window.__style.read();return r&&{n:r.n,all:r.all,style:r.style,against:r.against,rating:r.rating,rated:r.rated,tc:r.tc,ev:r.ev.map(e=>[e.k,e.na,e.nb,e.pa.toFixed(2),e.pb.toFixed(2),e.z.toFixed(1)])}}));
+await p.click('#scChip');await p.waitForTimeout(900);await p.screenshot({path:'v50_s1.png'});
+console.log(await p.evaluate(()=>{window.__style.set.style='pos';const t=[];for(let i=0;i<5;i++)t.push(window.__style.pool('pos').join());return window.__style.pool('pos')}));
+await p.evaluate(()=>window.__style.random());await p.waitForTimeout(1500);await p.screenshot({path:'v50_s2.png'});
+console.log(await p.evaluate(()=>document.getElementById('vsLevel').value+' '+document.getElementById('toast')?.textContent));
+console.log('errs',errs);await b.close()})();

@@ -1,0 +1,11 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const p=await b.newPage({viewport:{width:390,height:780}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.cwd()+'/test_page.html');await p.waitForTimeout(600);
+await p.click('#scSpar');await p.setInputFiles('#vs input[type=file]','real_pack.json');await p.waitForTimeout(1500);
+console.log(await p.evaluate(()=>{const s=window.__scout.sc;return Object.keys(s).map(k=>k.replace('scout:','')+'='+Object.keys(s[k]).length).join(' ')+' | lapKeys '+Object.keys(LAP).length+' | stored '+(localStorage.getItem('twincoach-scout')||'').length}));
+await p.selectOption('#vsLevel','s:0:bully');await p.click('#vsNew');await p.waitForTimeout(500);
+await p.evaluate(()=>{}); 
+console.log(await p.evaluate(()=>document.getElementById('scoutInfo').textContent));
+await p.click('#vsStop');await p.reload();await p.waitForTimeout(800);
+console.log('after reload options',await p.evaluate(()=>document.querySelectorAll('#vsLevel optgroup.scout').length),errs.join('|'));await b.close();})();

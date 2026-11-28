@@ -1,0 +1,10 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const p=await (await b.newContext({viewport:{width:390,height:780}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.claude={use:async()=>{const s=async(x)=>({text:'ok'});s.limits=async()=>({});s.json=s;return s}};localStorage.setItem('twincoach-ideas',JSON.stringify([{ts:Date.now(),page:'Coach',text:"I want you to critique me? I'm on the app consistently you should expect more not less",reply:'x'},{ts:Date.now(),page:'Play',text:'Something new and unbuilt',reply:''}]));localStorage.setItem('twincoach-stories',JSON.stringify([{id:'s1',key:null,t:Date.now(),text:'the most recent game last position in the board',area:'Other',fit:'x',goal:'y',src:'chat',n:1,status:'kept'}]))});
+await p.goto('file://'+process.cwd()+'/coach_t.html');await p.waitForTimeout(3500);
+console.log('board',await p.evaluate(()=>window.__B.game&&(window.__B.game[0]+' idx '+window.__B.idx+' / '+window.__B.game[12].split(' ').length)));
+console.log('stories',await p.evaluate(()=>JSON.stringify(window.__stories.list().map(s=>s.status))));
+console.log('ideas deck',await p.evaluate(()=>{document.querySelector('.sgb-sug').click();return [...document.querySelectorAll('.stslide .stt')].map(x=>x.textContent.slice(0,40)).join(' | ')}));
+const br=await p.evaluate(()=>window.__newgames.brief?'':'' );
+await p.screenshot({path:'t58.png'});console.log(errs);await b.close()})();

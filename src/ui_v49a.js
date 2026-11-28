@@ -1,0 +1,16 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const p=await b.newPage({viewport:{width:390,height:780}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.claude={use:async()=>{const s=async()=>({text:'ok'});s.limits=async()=>({});return s}}});
+await p.goto('file://'+process.cwd()+'/test_page.html');await p.waitForTimeout(1500);
+await p.evaluate(()=>window.__goPage(1));await p.waitForTimeout(500);
+await p.fill('#q',"Reintroduce the suggest feature but it should track features I expect from the coach. Also allow the coach to guess what I want to work on.");await p.click('#send');await p.waitForTimeout(800);
+await p.fill('#q',"Where is the fork in this position?");await p.click('#send');await p.waitForTimeout(500);
+await p.fill('#q',"where is the fork in this position");await p.click('#send');await p.waitForTimeout(500);
+await p.evaluate(()=>{const u=window.__stories.usage();u.miss.fork=6;u.later=5;});await p.evaluate(()=>window.__stories.infer());
+console.log(await p.evaluate(()=>window.__stories.list().map(s=>[s.area,s.src,s.n,s.text.slice(0,70)])));
+await p.evaluate(()=>window.__goPage(0));await p.waitForTimeout(600);
+console.log('pill',await p.evaluate(()=>{const r=document.querySelector('.sgb-sug').getBoundingClientRect();return [r.x,r.y,r.width,r.height,document.querySelector('.sgb-n').textContent]}));
+await p.click('.sgb-sug');await p.waitForTimeout(400);await p.screenshot({path:'v49_a.png'});
+await p.click('.stcard .strow button');await p.waitForTimeout(200);console.log('kept',await p.evaluate(()=>window.__stories.list().filter(s=>s.status==='kept').length));
+console.log('errs',errs);await b.close()})();

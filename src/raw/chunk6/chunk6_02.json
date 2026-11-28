@@ -1,0 +1,94 @@
+{
+ "opponent": null,
+ "evals_seen": [
+  {
+   "ply": 26,
+   "eval": "-4.28",
+   "note": "after 13...Nxb2; 14.exf7+ Kxf7 15.Ne5+ Kg8 16.Rae1; alt -4.54 14.exd7+ Bxd7 15.Ng5 Nd3 16.Rxf7"
+  },
+  {
+   "ply": 26,
+   "eval": "-4.54",
+   "note": "2nd screenshot best line 14.exd7+ Bxd7 15.Ng5 Nd3 16.Rxf7; alt -4.60 14.exf7+"
+  },
+  {
+   "ply": 46,
+   "eval": "-M8",
+   "note": "24.g4 Bc5+ 25.Kh1 Nf2+ 26.Rxf2 Qe1; alt -M7 24.Rxf8+ Kxf8 25.h4 Nc6 26.Kh2 d5"
+  }
+ ],
+ "platform_annotations": [],
+ "user_marks": [],
+ "variations_seen": [],
+ "overlay_text": null,
+ "uncertain": [
+  {
+   "ply": 46,
+   "reason": "Last visible move is 23...Nxe4; game may continue past screenshots"
+  }
+ ],
+ "not_a_game": false,
+ "platform": "chess.com",
+ "time_control": null,
+ "id": "chunk6_02",
+ "source_images": [
+  "/mnt/user-data/attachments/6afe1bd0-763d-53f1-b60f-ada629baa973/93977dc4-1000020112.jpg",
+  "/mnt/user-data/attachments/6afe1bd0-763d-53f1-b60f-ada629baa973/d5765841-1000020114.jpg",
+  "/mnt/user-data/attachments/6afe1bd0-763d-53f1-b60f-ada629baa973/f2568a8c-1000020116.jpg",
+  "/mnt/user-data/attachments/6afe1bd0-763d-53f1-b60f-ada629baa973/81b60896-1000020118.jpg"
+ ],
+ "opening_name": "Petrov's Defense: Steinitz Attack, Symmetrical Variation",
+ "user_color": "w",
+ "color_evidence": "a1 bottom-left, white at bottom, files a-h left to right",
+ "user_result": "unknown",
+ "result_evidence": "Last visible move 23...Nxe4 with eval -M8; no result text",
+ "san": [
+  "e4",
+  "e5",
+  "Nf3",
+  "Nf6",
+  "d4",
+  "Nxe4",
+  "dxe5",
+  "Bb4+",
+  "c3",
+  "Be7",
+  "Bf4",
+  "Bc5",
+  "Bd3",
+  "Nxf2",
+  "O-O",
+  "Nxd1+",
+  "Kh1",
+  "Nf2+",
+  "Kg1",
+  "Nxd3+",
+  "Kh1",
+  "Nxf4",
+  "Nbd2",
+  "Nd3",
+  "e6",
+  "Nxb2",
+  "exf7+",
+  "Kxf7",
+  "Ne5+",
+  "Kg8",
+  "Rf2",
+  "Nd3",
+  "Rf3",
+  "Qg5",
+  "Raf1",
+  "Qxd2",
+  "Rf8+",
+  "Bxf8",
+  "Nf3",
+  "Nf2+",
+  "Kg1",
+  "Qxc3",
+  "Ng5",
+  "Qd2",
+  "Ne4",
+  "Nxe4"
+ ],
+ "complete": true
+}

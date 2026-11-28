@@ -1,0 +1,15 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const p=await b.newPage({viewport:{width:390,height:780}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.claude={use:async()=>null}});
+await p.goto('file://'+process.cwd()+'/test_page.html');await p.waitForTimeout(1500);
+await p.click('#sgExit').catch(()=>{});
+console.log(await p.evaluate(()=>[document.querySelector('#board [data-sq]')?1:0, document.querySelector('#board').innerHTML.slice(0,200)]));
+await p.click('#scSpar');await p.selectOption('#vsLevel','two');await p.evaluate(()=>{document.getElementById('twoAI').value='none';document.getElementById('twoAI').dispatchEvent(new Event('change'))});await p.click('#vsNew');await p.waitForTimeout(500);
+const bb=await p.evaluate(()=>{const r=document.getElementById('board').getBoundingClientRect();return [r.x,r.y,r.width]});let fl=false;const sq=async s=>{let f=s.charCodeAt(0)-97,r=+s[1]-1;if(fl){f=7-f;r=7-r}await p.mouse.click(bb[0]+(f+.5)*bb[2]/8,bb[1]+(7-r+.5)*bb[2]/8);await p.waitForTimeout(250)};
+for(const m of [['f2','f3'],['e7','e5'],['g2','g4'],['d8','h4']]){await sq(m[0]);await sq(m[1]);await p.waitForTimeout(400);fl=!fl;}
+console.log(await p.evaluate(()=>JSON.parse(localStorage.getItem('twincoach-ingames')||'[]')));
+console.log(errs.join('|'));await p.screenshot({path:'v37_g.png'});
+await p.click('.pnav button:nth-child(3)');await p.waitForTimeout(600);
+await p.evaluate(()=>{const t=document.querySelector('#pgMe .tsl');[...t.children].find(c=>/Games played/.test(c.textContent)).scrollIntoView()});await p.waitForTimeout(500);await p.screenshot({path:'v37_a.png'});
+await b.close();})();

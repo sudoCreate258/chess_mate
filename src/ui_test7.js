@@ -1,0 +1,26 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{
+ const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+ const p=await b.newPage({viewport:{width:1000,height:1700}});
+ const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
+ await p.goto('file:///tmp/claude-0/-home-claude/6afe1bd0-763d-53f1-b60f-ada629baa973/scratchpad/twin/test_page.html');
+ const box=await p.locator('#board').boundingBox();
+ const click=async(sq)=>{const fl=await p.evaluate(()=>__B.flipped);const f='abcdefgh'.indexOf(sq[0]),r=+sq[1]-1;const x=box.x+((fl?7-f:f)+0.5)*box.width/8,y=box.y+((fl?r:7-r)+0.5)*box.height/8;await p.mouse.click(x,y);};
+ const txt=async(id)=>(await p.locator(id).innerText()).replace(/\n/g,' | ');
+ await p.click('#bPuz'); console.log('title:',await txt('#pzTitle'),'|',await txt('#pzRate')); console.log('msg:',await txt('#pzMsg'));
+ const info=await p.evaluate(()=>({best:__P.cur.best,ok:__P.cur.ok,side:__P.cur.side,fen:__P.cur.fen,wrong:__B.chess.moves({verbose:true}).filter(m=>!__P.cur.ok.includes(m.from+m.to+(m.promotion||''))).slice(0,1).map(m=>m.from+m.to)[0]}));
+ console.log('puzzle best',info.best,'wrong try',info.wrong);
+ await click(info.wrong.slice(0,2));await click(info.wrong.slice(2,4));
+ await p.waitForTimeout(1200);console.log('after wrong:',await txt('#pzMsg'));
+ await p.waitForTimeout(3200);
+ const fenNow=await p.evaluate(()=>__B.chess.fen());console.log('board restored after undo:',fenNow===info.fen);
+ await click(info.best.slice(0,2));await click(info.best.slice(2,4));
+ await p.waitForTimeout(3500);console.log('after solve:',await txt('#pzMsg'));console.log('stat:',await txt('#pzStat'));
+ await p.click('#pzNext');await p.click('#pzHint');console.log('hint1:',await txt('#pzMsg'));await p.click('#pzHint');console.log('hint2:',await txt('#pzMsg'));
+ await p.click('#pzShow');await p.waitForTimeout(3500);console.log('solution:',await txt('#pzMsg'));console.log('stat:',await txt('#pzStat'));
+ await p.screenshot({path:'ui7.png',clip:{x:380,y:0,width:620,height:1100}});
+ console.log('talk visible:',await p.locator('#talk').isVisible(),'say checkbox:',await p.locator('#sayOn').count(),'speechSynthesis:',await p.evaluate(()=>'speechSynthesis' in window),'SR:',await p.evaluate(()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition)));
+ await p.selectOption('#pzFilter','mate');await p.waitForTimeout(500);console.log('mate filter title:',await txt('#pzTitle'));
+ await p.click('#pzExit');console.log('puzzle panel hidden after exit:',await p.locator('#pz').isHidden());
+ console.log('errs',errs);await b.close();
+})();

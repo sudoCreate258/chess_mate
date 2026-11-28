@@ -1,0 +1,50 @@
+{
+ "chunk1_01": {
+  "user_result": "loss",
+  "result_evidence": "user stated a loss as White; final engine eval -M against White"
+ },
+ "chunk4_01": {
+  "user_result": "loss",
+  "result_evidence": "final engine eval -M1 against White (user)"
+ },
+ "chunk6_03": {
+  "user_result": "loss",
+  "result_evidence": "user stated they resigned after the rook was lost"
+ },
+ "chunk2_02": {
+  "user_result": "loss",
+  "result_evidence": "user stated 'caught another loss'"
+ },
+ "chunk5_04": {
+  "user_result": "loss",
+  "result_evidence": "final engine eval -M3 against White (user)"
+ },
+ "chunk6_02": {
+  "user_result": "loss",
+  "result_evidence": "final engine eval -M8 against White (user); user stated a loss"
+ },
+ "chunk2_07": {
+  "user_result": "win",
+  "result_evidence": "user stated they won after the blunder (23...Ra7)"
+ },
+ "chunk4_02": {
+  "user_result": "win",
+  "result_evidence": "user stated 'another win with black'"
+ },
+ "chunk2_04": {
+  "user_result": "win",
+  "result_evidence": "user stated a win; 6...Nxg4 wins the queen"
+ },
+ "stitched_kieseritzky": {
+  "user_result": "loss",
+  "result_evidence": "51...cxb1=Q+ with -M11 against White (user); user stated a loss"
+ },
+ "chunk1_04": {
+  "user_result": "loss",
+  "result_evidence": "27.Qxd8# against Black (user); user stated 'loss w black'"
+ },
+ "chunk2_01": {
+  "user_result": "loss",
+  "result_evidence": "27.Qxd8# against Black (user); user stated 'loss w black'"
+ }
+}

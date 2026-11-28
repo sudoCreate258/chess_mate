@@ -1,0 +1,13 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const p=await (await b.newContext({viewport:{width:390,height:780}})).newPage();
+await p.addInitScript(()=>{window.claude={use:async()=>{const s=async(x,o)=>({text:'ok'});s.limits=async()=>({});s.json=s;return s}}});
+await p.goto('file://'+process.cwd()+'/coach_t.html');await p.waitForTimeout(3000);
+const id=await p.evaluate(()=>GAMES.find(g=>g[3]==='W'&&/checkmate/i.test(g[4])&&g[12])[0]);
+await p.evaluate(id=>{const g=GAMES.find(x=>x[0]===id);window.__newgames.open(g,5)},id);await p.waitForTimeout(500);
+await p.screenshot({path:'t83a.png',clip:{x:0,y:180,width:390,height:400}});
+console.log(await p.evaluate(()=>{const w=document.querySelector('.pfront .bwrap');return [...w.children].map(c=>c.tagName+'.'+c.className+' '+Math.round(c.getBoundingClientRect().height)+' op'+getComputedStyle(c).opacity).join('\n')+'\ncells '+w.querySelectorAll('[data-sq],.sq').length}));
+await p.click('#bEnding');await p.waitForTimeout(500);
+await p.screenshot({path:'t83b.png',clip:{x:0,y:180,width:390,height:400}});
+console.log(await p.evaluate(()=>{const w=document.querySelector('.pfront .bwrap');const s=w.querySelector('svg');return s?s.outerHTML.slice(0,600):'nosvg'}));
+await b.close()})();

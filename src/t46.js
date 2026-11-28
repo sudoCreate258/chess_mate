@@ -1,0 +1,17 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const p=await (await b.newContext({viewport:{width:390,height:780}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.claude={use:async()=>{const s=async(x)=>({text:'ok'});s.limits=async()=>({});s.json=s;return s}}});
+await p.goto('file://'+process.cwd()+'/coach.html');await p.waitForTimeout(2000);
+console.log('seed',await p.evaluate(()=>window.__newgames.list().map(g=>g[1]+' '+g[3]).join(', ')));
+const pgn='[Event "x"][White "amirdalv13"][Black "Bob"][Result "1-0"][Date "2026.10.25"] 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Nc3 Nxe4 8. O-O Bxc3 9. d5 Bf6 10. Re1 Ne7 11. Rxe4 d6 12. Bg5 Bxg5 13. Nxg5 h6 1-0';
+await p.evaluate((t)=>window.__pgn.import(t),pgn);await p.waitForTimeout(5000);
+console.log('after',await p.evaluate(()=>window.__newgames.list().map(g=>g[1]+' '+g[13]).join(', ')));
+const br=await p.evaluate(()=>window.__newgames.brief('hi'));console.log(br.includes('FOCUS GAMES'), br.match(/FOCUS GAMES.{0,300}/)[0]);
+console.log('stop',(await p.evaluate(()=>window.__newgames.brief('ok stop reviewing these games')) ).includes('closed the focus'),await p.evaluate(()=>window.__newgames.on()));
+await p.evaluate(()=>window.__newgames.brief('lets review my new games'));console.log('resume',await p.evaluate(()=>window.__newgames.on()));
+await p.evaluate(()=>{window.__goPage(0)});await p.waitForTimeout(500);
+console.log('card',await p.evaluate(()=>{const c=document.querySelector('.focuscard');return c?c.textContent.slice(0,200):'none'}));
+await p.evaluate(()=>{[...document.querySelectorAll('.focuscard button')].find(b=>b.textContent==='Open').click()});await p.waitForTimeout(500);
+console.log('board',await p.evaluate(()=>window.__B.game&&window.__B.game[0]+' hist '+window.__B.chess.history().length));
+console.log(errs);await b.close()})();

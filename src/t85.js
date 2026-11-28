@@ -1,0 +1,10 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const p=await (await b.newContext({viewport:{width:390,height:780}})).newPage();
+await p.addInitScript(()=>{window.claude={use:async()=>{const s=async(x,o)=>({text:'ok'});s.limits=async()=>({});s.json=s;return s}}});
+await p.goto('file://'+process.cwd()+'/coach_t.html');await p.waitForTimeout(3000);
+const cnt=()=>p.evaluate(()=>{const s=document.getElementById('board');return 'n'+s.children.length+' '+[...new Set([...s.children].map(c=>c.tagName))]+' glyph '+s.querySelectorAll('text').length});
+console.log('start',await cnt());
+await p.evaluate(()=>{[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Puzzles').click()});await p.waitForTimeout(1500);console.log('puz',await cnt());
+await p.screenshot({path:'t85.png',clip:{x:0,y:180,width:390,height:400}});
+await b.close()})();

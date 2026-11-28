@@ -1,0 +1,4 @@
+.pcoach:has(.bq:not([hidden])):not(.fresh) .bd,.pcoach:has(.bq:not([hidden])):not(.fresh) svg.av2{display:none!important}
+.pcoach.fresh .bq>:not(.bqb){display:none!important}
+.pcoach.fresh .bq .bqb button:not(#bqN){display:none}
+.pcoach.fresh .bd{max-height:11em}

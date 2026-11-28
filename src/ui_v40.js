@@ -1,0 +1,24 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const ctx=await b.newContext({viewport:{width:390,height:780}});
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.claude={use:async n=>{if(n!=='sample')return null;const f=async(input,opts)=>{const txt=typeof input==='string'&&/JSON array/.test(input)?'["Slow down before captures","Plays too fast in 10+0"]':'Reply to: '+(Array.isArray(input)?input[input.length-1].content.slice(-30):'x');opts&&opts.onText&&opts.onText({text:txt,delta:txt});return {text:txt}};return f}}});
+await p.goto('file://'+process.cwd()+'/test_page.html');await p.waitForTimeout(1500);
+await p.screenshot({path:'v40_play.png'});
+console.log('board px',await p.evaluate(()=>Math.round(document.querySelector('.bwrap').getBoundingClientRect().width)));
+await p.click('.pnav button:nth-child(2)');await p.waitForTimeout(700);
+await p.fill('#q','Why do I lose on time?');await p.click('#send');await p.waitForTimeout(1200);
+await p.fill('#q','And what about openings?');await p.click('#send');await p.waitForTimeout(1200);
+await p.screenshot({path:'v40_coach.png'});
+console.log('msgs',await p.evaluate(()=>[document.querySelectorAll('#thread .msg').length,document.querySelector('.cvlab').textContent,localStorage.getItem('twincoach-convo').length]));
+await p.reload();await p.waitForTimeout(1800);
+console.log('after reload msgs',await p.evaluate(()=>[...document.querySelectorAll('#thread .msg')].map(m=>m.textContent.slice(0,28)).join(' | ')));
+// heavy simulation
+await p.evaluate(()=>{const t=document.getElementById('thread');for(let i=0;i<24;i++){const d=document.createElement('div');d.className='msg coach';const s=document.createElement('span');s.textContent='filler '+i;d.appendChild(s);t.appendChild(d);}});await p.waitForTimeout(4500);
+console.log('class',await p.evaluate(()=>document.body.className+' | '+document.querySelector('.cvlab').textContent));
+await p.evaluate(()=>{const t=document.getElementById('thread');for(let i=0;i<20;i++){const d=document.createElement('div');d.className='msg coach';const s=document.createElement('span');s.textContent='filler '+i;d.appendChild(s);t.appendChild(d);}});await p.waitForTimeout(4500);
+console.log('class2',await p.evaluate(()=>document.body.className));
+await p.screenshot({path:'v40_unwell.png'});
+await p.click('.convbar button');await p.click('.convbar button');await p.waitForTimeout(1500);
+console.log('after clear',await p.evaluate(()=>[document.querySelectorAll('#thread .msg').length,document.querySelector('#thread .msg').textContent.slice(0,80),localStorage.getItem('twincoach-topics'),document.body.className]),errs.join('|'));
+await b.close();})();

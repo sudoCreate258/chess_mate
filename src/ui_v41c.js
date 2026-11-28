@@ -1,0 +1,11 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const p=await b.newPage({viewport:{width:390,height:780}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.claude={use:async n=>{if(n!=='sample')return null;return async(input,opts)=>{const t='Not quite: the rook on a8 hangs to your rook. It is undefended because the king on e8 does not cover a8. Follow-up: after Rxa8+ which square does his king need?';opts&&opts.onText&&opts.onText({text:t,delta:t});return {text:t}}}}});
+await p.goto('file://'+process.cwd()+'/test_page.html');await p.waitForTimeout(2500);await p.click('#sgExit');await p.waitForTimeout(1500);
+await p.screenshot({path:'v41_d.png'});
+await p.fill('#bqT','white better');await p.click('#bqA');await p.waitForTimeout(1500);
+await p.screenshot({path:'v41_e.png'});
+console.log(await p.evaluate(()=>document.querySelector('.pcoach').className),errs.join('|'));
+await p.click('#bqN');await p.waitForTimeout(800);console.log(await p.evaluate(()=>[document.querySelector('.pcoach').className,document.getElementById('bqQ').textContent]));
+await b.close();})();

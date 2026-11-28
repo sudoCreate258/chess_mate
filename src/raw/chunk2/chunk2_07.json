@@ -1,0 +1,118 @@
+{
+ "platform": "chess.com",
+ "time_control": null,
+ "opening_name": "King's Pawn Opening: Leonardis Variation",
+ "opponent": null,
+ "evals_seen": [
+  {
+   "ply": 59,
+   "eval": "-0.18",
+   "note": "30... lines (position after 30.Rxd5)"
+  },
+  {
+   "ply": 59,
+   "eval": "-0.15",
+   "note": "second line"
+  },
+  {
+   "ply": 46,
+   "eval": "+4.78",
+   "note": "after 23...Ra7 miss"
+  }
+ ],
+ "platform_annotations": [
+  {
+   "ply": 46,
+   "text": "Ra7 is a miss: You had an opportunity to capture a free queen. (+4.78)"
+  }
+ ],
+ "user_marks": [
+  {
+   "from": "b6",
+   "to": "a5",
+   "color": "green",
+   "note": "engine best-move arrow bxa5 in Game Review at ply 46"
+  }
+ ],
+ "variations_seen": [],
+ "overlay_text": null,
+ "uncertain": [
+  {
+   "ply": 0,
+   "reason": "colored move text in analysis (orange/red/blue) are classification marks, ignored"
+  }
+ ],
+ "not_a_game": false,
+ "complete": true,
+ "source_images": [
+  "/mnt/user-data/attachments/6afe1bd0-763d-53f1-b60f-ada629baa973/d6f47163-1000019396.jpg",
+  "/mnt/user-data/attachments/6afe1bd0-763d-53f1-b60f-ada629baa973/9f04a95e-1000019398.jpg",
+  "/mnt/user-data/attachments/6afe1bd0-763d-53f1-b60f-ada629baa973/2c0cae67-1000019400.jpg"
+ ],
+ "user_color": "b",
+ "color_evidence": "Board labels along bottom read h g f e d c b a (rank 1 at top) => flipped => user is BLACK",
+ "san": [
+  "e4",
+  "e5",
+  "d3",
+  "Nf6",
+  "Nf3",
+  "c6",
+  "Nc3",
+  "Bd6",
+  "Bg5",
+  "c5",
+  "Be2",
+  "O-O",
+  "O-O",
+  "Nc6",
+  "Qd2",
+  "b6",
+  "Nb5",
+  "Nd4",
+  "Nxd6",
+  "Ba6",
+  "Nf5",
+  "Ng4",
+  "Nxe5",
+  "Nxe5",
+  "c3",
+  "f6",
+  "cxd4",
+  "Nc6",
+  "dxc5",
+  "Qb8",
+  "cxb6",
+  "g6",
+  "Bxf6",
+  "Rxf6",
+  "Qg5",
+  "Rf7",
+  "Bg4",
+  "Ne5",
+  "Nh6+",
+  "Kg7",
+  "Nxf7",
+  "Nxf7",
+  "Qa5",
+  "axb6",
+  "Bxd7",
+  "Ra7",
+  "Qc3+",
+  "Kh6",
+  "Qf6",
+  "Bxd3",
+  "Rfd1",
+  "Bxe4",
+  "Qxf7",
+  "Ra4",
+  "f3",
+  "Bd5",
+  "Qf4+",
+  "Rxf4",
+  "Rxd5"
+ ],
+ "user_result": "unknown",
+ "result_evidence": "list ends 30.Rxd5, eval -0.18",
+ "id": "chunk2_07"
+}

@@ -1,0 +1,108 @@
+{
+ "platform": "lichess",
+ "time_control": "15+10",
+ "opponent": "luisgaona",
+ "evals_seen": [
+  {
+   "ply": 0,
+   "eval": "+0.2",
+   "note": "shown at game start of lichess list"
+  }
+ ],
+ "platform_annotations": [
+  {
+   "ply": 5,
+   "text": "Inaccuracy. Nf3 was best (3.f4?!)"
+  },
+  {
+   "ply": 19,
+   "text": "Blunder. b3 was best (10.Bxh7+??)"
+  },
+  {
+   "ply": 42,
+   "text": "Blunder. Qe4 was best (21...Qd3??)"
+  },
+  {
+   "ply": 44,
+   "text": "Blunder. dxc3 was best (22...Qc2??)"
+  },
+  {
+   "ply": 45,
+   "text": "Checkmate is now unavoidable. Qg4 was best (23.Qxa7??)"
+  }
+ ],
+ "user_marks": [],
+ "variations_seen": [
+  "3.Nf3 c5 4.Be2 Nc6 5.O-O Bf5",
+  "10.b3 a6 11.Nb1 b5 12.Nbd2 Bb7",
+  "21...Qe4 22.Rf3 Kh8 23.Qd1 Qg6 24.cxd4",
+  "22...dxc3 23.Qg4 Qxd6 24.bxc3 Be7 25.Bg5",
+  "23.Qg4 Qe4 24.Qxe4 Bxe4 25.cxd4 exd4"
+ ],
+ "overlay_text": null,
+ "uncertain": [
+  {
+   "ply": 12,
+   "reason": "6...c5 after 4...c6 as printed; double-check glyph reading"
+  }
+ ],
+ "not_a_game": false,
+ "source_images": [
+  "/mnt/user-data/attachments/6afe1bd0-763d-53f1-b60f-ada629baa973/2e0d2cd3-1000002623.png"
+ ],
+ "opening_name": "D00 Queen's Pawn Game",
+ "user_color": "b",
+ "color_evidence": "amirdalv13 at bottom; board flipped, files h..a left to right, rank 1 at top, black pieces at bottom",
+ "user_result": "win",
+ "result_evidence": "last move 23...Qxg2# by black; user is black",
+ "san": [
+  "d4",
+  "d5",
+  "e3",
+  "Nf6",
+  "f4",
+  "e6",
+  "Bd3",
+  "c6",
+  "Nf3",
+  "Nbd7",
+  "O-O",
+  "c5",
+  "c3",
+  "Bd6",
+  "Na3",
+  "O-O",
+  "Qe1",
+  "b6",
+  "Bxh7+",
+  "Nxh7",
+  "Ng5",
+  "Nxg5",
+  "fxg5",
+  "Qxg5",
+  "e4",
+  "Qh5",
+  "h3",
+  "e5",
+  "Nb5",
+  "Be7",
+  "exd5",
+  "cxd4",
+  "d6",
+  "Bf6",
+  "Nc7",
+  "Bb7",
+  "Nxa8",
+  "Bxa8",
+  "Qd1",
+  "Qh7",
+  "Qa4",
+  "Qd3",
+  "Qxd7",
+  "Qc2",
+  "Qxa7",
+  "Qxg2#"
+ ],
+ "complete": true,
+ "id": "chunk1_03"
+}

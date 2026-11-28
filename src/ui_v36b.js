@@ -1,0 +1,10 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const p=await b.newPage({viewport:{width:390,height:780}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.claude={use:async()=>null}});
+await p.goto('file://'+process.cwd()+'/test_page.html');await p.waitForTimeout(2000);
+await p.click('#sgExit');await p.waitForTimeout(300);
+await p.evaluate(()=>{const pp=document.querySelector('.ppanel');const t=document.getElementById('train');pp.scrollLeft=t.offsetLeft;});await p.waitForTimeout(500);
+await p.screenshot({path:'v36_e.png'});
+console.log(await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.scrollHeight,innerHeight]),errs.join('|'));
+await b.close();})();

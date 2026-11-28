@@ -1,0 +1,21 @@
+/* v41: bigger board, chat on the Coach page, topics */
+.pfront{max-width:760px}
+.pfront .bwrap{width:min(100%,calc(100dvh - 300px),560px)}
+.pg-coach .pcomp{flex:none;order:0}
+.pg-coach .pcomp textarea{min-height:64px;height:64px}
+.pg-coach .thread .msg{font-size:16px;line-height:1.5}
+.pcoach .bd .bub{font-size:15px!important;line-height:1.45}
+.convbar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.convbar button{font:500 12px var(--font-b);padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+.convbar button.arm{background:var(--signal,#b3402a);color:#fff;border-color:transparent}
+.topicbox{margin:6px 12px 10px;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.topicbox h4{margin:0;font:500 13px var(--font-b)}
+.topicbox .tp{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12.5px;padding:5px 7px;border:1px solid var(--line);border-radius:8px}
+.topicbox .tp.focus{border-color:var(--brass);background:rgba(160,130,60,.08)}
+.topicbox .tpl{display:flex;flex-direction:column;min-width:0}.topicbox .tpl small{color:var(--muted)}
+.topicbox .tpb{display:flex;gap:4px;flex:none}
+.topicbox .tp button,.topicbox .tpadd button{font:500 12px var(--font-b);padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+.topicbox .tpadd{display:flex;gap:6px}.topicbox .tpadd input{flex:1;font:13px var(--font-b);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);min-width:0}
+.seeboard{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bar) + 10px);z-index:15;font:500 13px var(--font-b);padding:8px 14px;border-radius:999px;border:0;background:#24331a;color:#f6f5e4;cursor:pointer;box-shadow:0 4px 16px rgba(36,51,26,.35)}
+.seeboard[hidden]{display:none}
+.sight .sgq{padding-top:8px}.sight #sgAns{margin-top:12px}

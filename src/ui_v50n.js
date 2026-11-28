@@ -1,0 +1,12 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const p=await b.newPage({viewport:{width:390,height:780}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.claude={use:async()=>{const s=async(x)=>({text:'ok'});s.limits=async()=>({});s.json=s;return s}}});
+await p.goto('file://'+process.cwd()+'/coach.html');await p.waitForTimeout(1500);
+await p.evaluate(()=>window.__goPage(0));
+await p.evaluate(()=>document.getElementById('tCinema').click());await p.waitForTimeout(500);
+console.log(await p.evaluate(()=>({on:window.__cinema.on(),busy:window.__busy(),snd:document.getElementById('tSound').textContent,vib:navigator.vibrate&&navigator.vibrate(5),stored:localStorage.getItem('twincoach-cinema')})));
+await p.screenshot({path:'v50_cin.png'});
+await p.evaluate(()=>document.getElementById('tCinema').click());await p.waitForTimeout(300);
+console.log(await p.evaluate(()=>({on:window.__cinema.on(),snd:document.getElementById('tSound').textContent})));
+console.log(errs);await b.close()})();
