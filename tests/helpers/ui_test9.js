@@ -1,7 +1,7 @@
-const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+const {chromium}=require('../lib/pw');
 const fs=require('fs');
 (async()=>{
- const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+ const b=await chromium.launch();
  const p=await b.newPage({viewport:{width:1000,height:1700}});
  const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
  await p.addInitScript(()=>{
@@ -17,7 +17,7 @@ const fs=require('fs');
    sample.limits=async()=>({maxPromptBytes:262144,images:{maxCount:1,maxInputBytes:2e7,mediaTypes:['image/jpeg','image/png']}});
    window.claude={use:async(n)=>n==='sample'?sample:null};
  });
- await p.goto('file:///tmp/claude-0/-home-claude/6afe1bd0-763d-53f1-b60f-ada629baa973/scratchpad/twin/test_page.html');
+ await p.goto('file://'+process.cwd()+'/test_page.html');
  await p.waitForTimeout(400);
  console.log('See my board visible:',await p.locator('#bSee').isVisible(),'accept:',await p.locator('#seeFile').getAttribute('accept'));
  await p.fill('#q','What should I work on?'); await p.click('#send'); await p.waitForTimeout(2500);
@@ -25,8 +25,8 @@ const fs=require('fs');
  console.log('tool results:',JSON.stringify(await p.evaluate(()=>window.__tool)).slice(0,200));
  console.log('calls:',JSON.stringify(await p.evaluate(()=>window.__calls)));
  // photo
- fs.writeFileSync('/tmp/claude-0/-home-claude/6afe1bd0-763d-53f1-b60f-ada629baa973/scratchpad/twin/fake.jpg',Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=','base64'));
- await p.setInputFiles('#seeFile','/tmp/claude-0/-home-claude/6afe1bd0-763d-53f1-b60f-ada629baa973/scratchpad/twin/fake.jpg');
+ fs.writeFileSync(require('path').join(require('os').tmpdir(),'fake.jpg'),Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=','base64'));
+ await p.setInputFiles('#seeFile',require('path').join(require('os').tmpdir(),'fake.jpg'));
  await p.waitForTimeout(2500);
  console.log('calls after photo:',JSON.stringify(await p.evaluate(()=>window.__calls.slice(-1))));
  console.log('user msg:',(await p.locator('.msg.me').last().innerText()));

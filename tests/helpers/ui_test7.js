@@ -1,9 +1,9 @@
-const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+const {chromium}=require('../lib/pw');
 (async()=>{
- const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+ const b=await chromium.launch();
  const p=await b.newPage({viewport:{width:1000,height:1700}});
  const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
- await p.goto('file:///tmp/claude-0/-home-claude/6afe1bd0-763d-53f1-b60f-ada629baa973/scratchpad/twin/test_page.html');
+ await p.goto('file://'+process.cwd()+'/test_page.html');
  const box=await p.locator('#board').boundingBox();
  const click=async(sq)=>{const fl=await p.evaluate(()=>__B.flipped);const f='abcdefgh'.indexOf(sq[0]),r=+sq[1]-1;const x=box.x+((fl?7-f:f)+0.5)*box.width/8,y=box.y+((fl?r:7-r)+0.5)*box.height/8;await p.mouse.click(x,y);};
  const txt=async(id)=>(await p.locator(id).innerText()).replace(/\n/g,' | ');

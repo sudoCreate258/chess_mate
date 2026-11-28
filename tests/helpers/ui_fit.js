@@ -1,9 +1,9 @@
-const {chromium}=require('/opt/node22/lib/node_modules/playwright');
-(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const {chromium}=require('../lib/pw');
+(async()=>{const b=await chromium.launch();
  for(const [w,h] of [[390,780],[390,667]]){
  const p=await b.newPage({viewport:{width:w,height:h}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.addInitScript(()=>{window.claude={use:async()=>{const s=async(i,o)=>{const t='Develop the worst piece before you attack. That is the whole plan for this position and the data backs it up.';o&&o.onText&&o.onText({text:t});return {text:t}};s.limits=async()=>({});return s}}});
- await p.goto('file:///tmp/claude-0/-home-claude/6afe1bd0-763d-53f1-b60f-ada629baa973/scratchpad/twin/test_page.html');await p.waitForTimeout(700);
+ await p.goto('file://'+process.cwd()+'/test_page.html');await p.waitForTimeout(700);
  const over=async(label)=>console.log(w+'x'+h,label,JSON.stringify(await p.evaluate(()=>{const r=[];document.querySelectorAll('.pg,.pfront,.ppanel>*,#sight,.pg-coach .msg,.sp').forEach(e=>{if(e.offsetParent===null&&getComputedStyle(e).position!=='fixed')return;const cs=getComputedStyle(e);if(e.scrollHeight>e.clientHeight+2&&cs.overflowY!=='visible')r.push((e.id||e.className).toString().slice(0,24)+':'+e.scrollHeight+'>'+e.clientHeight)});return {doc:document.documentElement.scrollHeight+'/'+innerHeight,over:r}})));
  await over('train');
  await p.screenshot({path:`fit_${h}_play.png`});

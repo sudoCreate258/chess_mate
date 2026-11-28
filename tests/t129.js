@@ -1,8 +1,8 @@
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('./lib/pw');
 (async()=>{
   const b = await chromium.launch(); const p = await b.newPage({viewport:{width:412,height:860}}); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   await p.addInitScript(()=>{window.claude={use:async()=>{const s=async(x,o)=>({text:'ok'});s.limits=async()=>({});s.json=s;return s}}});
-  await p.goto('file:///home/claude/w/twin_export/src/coach_t.html'); await p.waitForTimeout(3000);
+  await p.goto('file://'+process.cwd()+'/coach_t.html'); await p.waitForTimeout(3000);
   console.log('panels', await p.evaluate(()=>document.querySelectorAll('.tlive').length), 'host', await p.evaluate(()=>{const e=document.querySelector('.tlive'); return e && e.closest('.trcard') ? 'in coach thread':'elsewhere'}));
   await p.evaluate(()=>document.querySelector('.tlive .it button').click()); await p.waitForTimeout(1500);
   console.log('mode', await p.evaluate(()=>document.getElementById('sgMode').value), '|', (await p.evaluate(()=>document.getElementById('sgQ').textContent)).slice(0,230));

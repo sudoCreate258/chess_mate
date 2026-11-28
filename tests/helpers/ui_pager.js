@@ -1,8 +1,8 @@
-const {chromium}=require('/opt/node22/lib/node_modules/playwright');
-(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const {chromium}=require('../lib/pw');
+(async()=>{const b=await chromium.launch();
  const p=await b.newPage({viewport:{width:390,height:800}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.addInitScript(()=>{window.__turns=[];window.claude={use:async()=>{const s=async(i,o)=>{window.__turns.push(i.length);const t='Reply '+i.length+': develop the worst piece before attacking.';o&&o.onText&&o.onText({text:t});return {text:t}};s.limits=async()=>({});return s}}});
- await p.goto('file:///tmp/claude-0/-home-claude/6afe1bd0-763d-53f1-b60f-ada629baa973/scratchpad/twin/test_page.html');await p.waitForTimeout(700);
+ await p.goto('file://'+process.cwd()+'/test_page.html');await p.waitForTimeout(700);
  await p.screenshot({path:'pg1.png'});
  console.log('page h',await p.evaluate(()=>document.documentElement.scrollHeight));
  await p.fill('#q','first question');await p.click('#send');await p.waitForTimeout(600);

@@ -1,5 +1,5 @@
-const {chromium}=require('/opt/node22/lib/node_modules/playwright');
-(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const {chromium}=require('../lib/pw');
+(async()=>{const b=await chromium.launch();
 const W=+process.argv[2]||390,H=+process.argv[3]||780;
 const p=await (await b.newContext({viewport:{width:W,height:H}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.addInitScript(()=>{window.claude={use:async()=>{const s=async(x)=>({text:'ok'});s.limits=async()=>({});s.json=s;return s}};localStorage.setItem('twincoach-ideas',JSON.stringify([{ts:Date.now(),page:'Me',text:'We can stack some tabs',reply:'Change: stack',marks:0}]))});

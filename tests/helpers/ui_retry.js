@@ -1,5 +1,5 @@
-const {chromium}=require('/opt/node22/lib/node_modules/playwright');
-(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const {chromium}=require('../lib/pw');
+(async()=>{const b=await chromium.launch();
 const p=await b.newPage({viewport:{width:390,height:780}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.addInitScript(()=>{window.__n=0;const s=async(turns,opts)=>{window.__n++;if(window.__n===2)throw {code:'unavailable',message:'boom'};if(window.__n===3&&0)throw 1;return {text:'reply '+window.__n,truncated:false}};s.limits=async()=>({images:true});window.claude={use:async n=>n==='sample'?s:null};});
 await p.goto('file://'+process.cwd()+'/test_page.html');await p.waitForTimeout(600);

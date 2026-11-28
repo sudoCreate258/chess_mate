@@ -1,4 +1,4 @@
-const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+const {chromium}=require('./lib/pw');
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext()).newPage();
 await p.addInitScript(()=>{window.claude={use:async()=>null}});
 await p.goto('file://'+process.cwd()+'/coach_t.html');await p.waitForTimeout(3000);

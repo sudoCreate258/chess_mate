@@ -1,4 +1,4 @@
-const fs=require('fs');eval(fs.readFileSync('mini_chess.js','utf8')+';globalThis.Chess=Chess;');
+const fs=require('fs');eval(fs.readFileSync(require('path').join(__dirname,'../src/mini_chess.js'),'utf8')+';globalThis.Chess=Chess;');
 function perft(c,d){ if(d===0) return 1; let n=0; const ms=c.moves({verbose:true}); if(d===1) return ms.length; for(const m of ms){ c.move({from:m.from,to:m.to,promotion:m.promotion}); n+=perft(c,d-1); c.undo(); } return n; }
 let c=new Chess(); console.log('start d1-4',[1,2,3,4].map(d=>perft(c,d)));
 c=new Chess('r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1'); console.log('kiwipete d1-3',[1,2,3].map(d=>perft(c,d)),'expect 48 2039 97862');

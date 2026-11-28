@@ -1,4 +1,4 @@
-const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+const {chromium}=require('./lib/pw');
 (async()=>{const b=await chromium.launch();
 const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.addInitScript(()=>{window.__turns=[];window.claude={use:async()=>{const s=async(x,o)=>{window.__turns.push(String(x[x.length-1].content));return {text:'ok'}};s.limits=async()=>({});s.json=s;return s}}});

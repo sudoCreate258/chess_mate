@@ -1,5 +1,5 @@
-const {chromium}=require('/opt/node22/lib/node_modules/playwright');
-(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const {chromium}=require('../lib/pw');
+(async()=>{const b=await chromium.launch();
 for(const [w,h] of [[1280,800],[390,780]]){
 const p=await b.newPage({viewport:{width:w,height:h}});
 await p.addInitScript(()=>{window.claude={use:async()=>null}});

@@ -1,11 +1,11 @@
-const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+const {chromium}=require('../lib/pw');
 (async()=>{
- const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+ const b=await chromium.launch();
  const p=await b.newPage({viewport:{width:1000,height:1700}});
  const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push('CONSOLE '+m.text())});
  await p.addInitScript(()=>{window.__spoken=[];window.claude={use:async()=>{const s=async()=>({text:'x'});s.limits=async()=>({});return s}};
   const ss=window.speechSynthesis; if(ss){const o=ss.speak.bind(ss);ss.speak=u=>{window.__spoken.push(u.text);}}});
- await p.goto('file:///tmp/claude-0/-home-claude/6afe1bd0-763d-53f1-b60f-ada629baa973/scratchpad/twin/test_page.html');
+ await p.goto('file://'+process.cwd()+'/test_page.html');
  await p.waitForTimeout(500);
  await p.click('#bSight'); await p.waitForTimeout(200);
  // colour

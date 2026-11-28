@@ -1,5 +1,5 @@
-const {chromium}=require('/opt/node22/lib/node_modules/playwright');
-(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const {chromium}=require('../lib/pw');
+(async()=>{const b=await chromium.launch();
 const p=await (await b.newContext({viewport:{width:1100,height:800}})).newPage();
 await p.addInitScript(()=>{window.claude={use:async()=>{const s=async(x)=>({text:'ok'});s.limits=async()=>({});s.json=s;return s}}});
 await p.goto('file://'+process.cwd()+'/coach.html');await p.waitForTimeout(2000);
