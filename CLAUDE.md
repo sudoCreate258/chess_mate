@@ -26,4 +26,4 @@ Tests have side effects: t80.js rewrites src/brief.txt and many tests write PNG 
 - Blocks share scope and wrap earlier functions: `var _x = fn; fn = function(){...; return _x.apply(this, arguments)}`.
 - html.nopanel hides the ppanel; Train content is harvested into Coach-tab cards by block58.
 - Planned: consolidate blocks into modules now that source is in git.
-- src/ holds build inputs (what assemble_v50.py reads), the t*.js tests, Playwright helpers and fixtures, plus 60 legacy ui_v*.js screenshot scripts that nothing references (several load test_page.html or missing files). Pruned in #1; pre-prune tag has the older experiments. Personal/scouting data (scoutdocs/, amirdalv13_twin.json, games CSV) was purged from all history; keep such data in data/private/ (gitignored).
+- src/ holds build inputs (what assemble_v50.py reads), the t*.js tests, Playwright helpers and fixtures. Pruned in #1; pre-prune tag has the older experiments. Personal/scouting data (scoutdocs/, amirdalv13_twin.json, games CSV) was purged from all history; keep such data in data/private/ (gitignored).
