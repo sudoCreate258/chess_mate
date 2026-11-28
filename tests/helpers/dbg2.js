@@ -1,0 +1,13 @@
+const {chromium}=require('../lib/pw');
+(async()=>{const b=await chromium.launch();
+const ctx=await b.newContext({viewport:{width:390,height:780}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.claude={use:async()=>{const s=async(x)=>({text:'ok'});s.limits=async()=>({});s.json=s;return s}}});
+await p.goto('file://'+process.cwd()+'/coach.html');await p.waitForTimeout(1500);
+await p.evaluate(()=>{window.__goPage(0);[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Spar').click();const s=document.getElementById('vsLevel');console.log;window.__lv=[...s.options].map(o=>o.value).join(',');s.selectedIndex=1;s.dispatchEvent(new Event('change'));document.getElementById('vsNew').click()});await p.waitForTimeout(500);
+console.log(await p.evaluate(()=>window.__lv+' | vs='+!!window.__B.vs));
+await p.evaluate(()=>{window.__B.chess.move({from:'e2',to:'e4'});document.getElementById('bFlip').click();document.getElementById('bFlip').click();});
+await p.waitForTimeout(3500);
+console.log(await p.evaluate(()=>localStorage.getItem('twincoach-spars')));
+await p.evaluate(()=>{[...document.querySelectorAll('button,span')].find(x=>x.textContent.trim()==='Pause').click()});await p.waitForTimeout(500);await p.reload();await p.waitForTimeout(4500);
+console.log(await p.evaluate(()=>JSON.stringify({vs:!!window.__B.vs,h:window.__B.chess.history()})),errs);
+await b.close()})();

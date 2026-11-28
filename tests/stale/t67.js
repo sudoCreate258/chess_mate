@@ -1,0 +1,13 @@
+const {chromium}=require('../lib/pw');
+(async()=>{const b=await chromium.launch();
+const p=await b.newPage({viewport:{width:390,height:780}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.claude={use:async()=>null}});
+await p.goto('file://'+process.cwd()+'/coach_t.html');await p.waitForTimeout(2500);
+await p.evaluate(()=>{window.__goPage(2)});await p.waitForTimeout(800);
+await p.evaluate(()=>{[...document.querySelectorAll('.mgroups button')].find(b=>b.textContent==='Spar').click()});await p.waitForTimeout(900);
+console.log(await p.evaluate(()=>{const c=document.querySelector('.sdcard');const r=c.getBoundingClientRect();return JSON.stringify({in:!!c.closest('#pgMe'),x:r.x,y:r.y,w:r.width,h:r.height,scout:!!document.querySelector('#scoutLoad').closest('.sdcard')})}));
+await p.screenshot({path:'t67.png'});
+await p.evaluate(()=>window.__goPage(0));await p.waitForTimeout(500);
+await p.evaluate(()=>{[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Spar').click()});await p.waitForTimeout(500);
+await p.click('#vsNew');await p.waitForTimeout(1200);console.log('vs',await p.evaluate(()=>!document.getElementById('vsStop').hidden));
+console.log(errs);await b.close()})();

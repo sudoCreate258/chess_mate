@@ -1,0 +1,17 @@
+const {chromium}=require('./lib/pw');
+(async()=>{const b=await chromium.launch();
+const p=await b.newPage({viewport:{width:390,height:780}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.claude={use:async()=>null}});
+await p.goto('file://'+process.cwd()+'/coach_t.html');await p.waitForTimeout(3500);
+const st=()=>p.evaluate(()=>({nopanel:document.documentElement.classList.contains('nopanel'),pwrap:getComputedStyle(document.querySelector('.pwrap')).display,bw:Math.round(document.querySelector('.bwrap').getBoundingClientRect().height)}));
+console.log('idle',JSON.stringify(await st()));
+await p.screenshot({path:'t65a.png'});
+const tab=n=>p.evaluate(n=>{const t=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()===n);t.click()},n);
+await tab('Spar');await p.waitForTimeout(600);console.log('spar',JSON.stringify(await st()));
+await tab('Spar');await p.waitForTimeout(900);console.log('retap',JSON.stringify(await st()));
+await p.evaluate(()=>window.__pipbn.say('Review your lost game from Oct 22: the 6th move cost you a piece.'));await p.waitForTimeout(300);
+await p.click('.pipbn .pbnt');await p.waitForTimeout(800);
+console.log('notes',await p.evaluate(()=>document.querySelectorAll('.pipnote').length),'kin',await p.evaluate(()=>window.__kin.analyse()&&JSON.stringify(window.__kin.analyse().kin.map(k=>k[0]))));
+await p.screenshot({path:'t65b.png'});
+await p.evaluate(()=>{const k=document.querySelector('.kincard');const t=k.parentNode;t.scrollTo({left:t.scrollLeft+k.getBoundingClientRect().left-t.getBoundingClientRect().left})});await p.waitForTimeout(400);await p.screenshot({path:'t65c.png'});
+console.log(errs);await b.close()})();

@@ -1,0 +1,12 @@
+const {chromium}=require('./lib/pw');
+(async()=>{const b=await chromium.launch();
+const p=await (await b.newContext({viewport:{width:390,height:780}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.claude={use:async()=>{const s=async(x)=>({text:'ok'});s.limits=async()=>({});s.json=s;return s}}});
+await p.goto('file://'+process.cwd()+'/coach.html');await p.waitForTimeout(1800);
+const pgn='[Event "x"][White "amirdalv13"][Black "Bob"][Result "1-0"][Date "2026.10.25"][Termination "Bob resigned"] 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Nc3 Nxe4 8. O-O Bxc3 9. d5 Bf6 10. Re1 Ne7 11. Rxe4 d6 12. Bg5 Bxg5 13. Nxg5 h6 1-0';
+await p.evaluate((t)=>window.__pgn.import(t),pgn);await p.waitForTimeout(2500);
+const r=await p.evaluate(async()=>{const T=window.__tools||null;return typeof TOOLS});console.log(await p.evaluate(()=>window.__newgames.list()[0][1]));
+console.log(await p.evaluate(()=>{const g=window.__newgames.list()[0];return JSON.stringify(window.__sparFrom(g,'end'))}));
+await p.waitForTimeout(800);
+console.log(await p.evaluate(()=>JSON.stringify({vs:!!window.__B.vs,you:window.__B.vs&&window.__B.vs.user,fen:window.__B.chess.fen()})),errs);
+await p.screenshot({path:'t48.png'});await b.close()})();

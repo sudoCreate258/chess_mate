@@ -1,0 +1,15 @@
+const {chromium}=require('../lib/pw');
+(async()=>{const b=await chromium.launch();
+ const p=await b.newPage({viewport:{width:420,height:1500}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.addInitScript(()=>{window.claude={use:async()=>{const s=async()=>({text:'x'});s.limits=async()=>({});return s}}});
+ await p.goto('file://'+process.cwd()+'/test_page.html');await p.waitForTimeout(500);
+ const vis=async()=>JSON.stringify(await p.evaluate(()=>['train','vs','pz','sight'].map(i=>{const e=document.getElementById(i);return i+':'+(e.offsetParent!==null)})));
+ console.log('start',await vis());
+ await p.screenshot({path:'train.png'});
+ await p.click('#train .it button >> nth=0');await p.waitForTimeout(300);console.log('train start',await vis(),await p.textContent('#sgQ'));
+ await p.click('#scPuz');await p.waitForTimeout(500);console.log('puz',await vis(),(await p.textContent('#pzTitle')));
+ await p.click('#scSpar');await p.waitForTimeout(300);console.log('spar',await vis());
+ await p.selectOption('#vsLevel','blind');await p.click('#vsNew');await p.waitForTimeout(400);console.log('blind',await vis(),await p.textContent('#sgQ'));
+ await p.click('#scSpar');await p.selectOption('#vsLevel','5');await p.click('#vsNew');await p.waitForTimeout(1500);console.log('rival game',await vis(),(await p.textContent('#bcap')).slice(0,60));
+ await p.click('#scPuz');await p.waitForTimeout(300);console.log('engine stopped?',await p.evaluate(()=>document.getElementById('vsStop').hidden));
+ console.log(errs);await b.close()})();

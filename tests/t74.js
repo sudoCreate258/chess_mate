@@ -1,0 +1,13 @@
+const {chromium}=require('./lib/pw');
+(async()=>{const b=await chromium.launch();
+const p=await b.newPage({viewport:{width:390,height:780}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.claude={use:async()=>null}});
+await p.goto('file://'+process.cwd()+'/coach_t.html');await p.waitForTimeout(3200);
+console.log(await p.evaluate(()=>[...document.getElementById('thread').children].map(c=>c.className.replace('msg coach ','')+':'+c.textContent.trim().slice(0,18)).join(' | ')));
+await p.evaluate(()=>{[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Puzzles').click()});await p.waitForTimeout(1800);
+await p.screenshot({path:'t74a.png'});
+console.log(await p.evaluate(()=>[...document.getElementById('pz').children].map(c=>c.className).join(',')));
+await p.evaluate(()=>window.__goPage(1));await p.waitForTimeout(400);
+await p.evaluate(()=>{const c=document.querySelector('.hcard2');const t=c.parentNode;t.scrollTo({left:t.scrollLeft+c.getBoundingClientRect().left-t.getBoundingClientRect().left-10})});await p.waitForTimeout(600);
+await p.screenshot({path:'t74b.png'});
+console.log(errs);await b.close()})();

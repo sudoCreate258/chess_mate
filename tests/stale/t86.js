@@ -1,0 +1,10 @@
+const {chromium}=require('../lib/pw');
+(async()=>{const b=await chromium.launch();
+const p=await (await b.newContext({viewport:{width:390,height:780}})).newPage();
+await p.addInitScript(()=>{window.claude={use:async()=>{const s=async(x,o)=>({text:'ok'});s.limits=async()=>({});s.json=s;return s}}});
+await p.goto('file://'+process.cwd()+'/coach_t.html');await p.waitForTimeout(3000);
+const st=()=>p.evaluate(()=>({n:document.getElementById('board').children.length,fen:window.__B.chess.fen(),game:!!window.__B.game,idx:window.__B.idx,screen:document.querySelector('[aria-selected=true]')&&document.querySelector('[aria-selected=true]').textContent}));
+console.log(JSON.stringify(await st()));
+console.log(await p.evaluate(()=>window.__dbg()));console.log(JSON.stringify(await st()));
+await p.evaluate(()=>{window.__B.chess.move('e4');});console.log(await p.evaluate(()=>window.__dbg()),JSON.stringify(await st()));
+await b.close()})();

@@ -1,0 +1,20 @@
+const {chromium}=require('./lib/pw');
+(async()=>{const b=await chromium.launch();
+const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.__turns=[];window.claude={use:async()=>{const s=async(x,o)=>{window.__turns.push(String(x[x.length-1].content));return {text:'ok'}};s.limits=async()=>({});s.json=s;return s}}});
+await p.goto('file://'+process.cwd()+'/coach_t.html');await p.waitForTimeout(3000);
+// add the game
+const pgn=`[White "mm_abdullah6"]\n[Black "amirdalv13_chess"]\n[Date "2026.11.26"]\n[Result "0-1"]\n[WhiteElo "263"]\n[BlackElo "208"]\n[TimeControl "900+10"]\n\n1. e4 e5 2. Nf3 d6 3. d4 Nc6 4. Bc4 Bg4 5. h3 Bh5 6. g4 Bg6 7. Ng5 Bxe4 8. Nxf7 Qh4 9. Rg1 Nxd4 10. Nxh8 Nf3+ 11. Ke2 Nd4+ 12. Ke3 Nf6 13. Nc3 c6 14. Nxe4 Nxe4 15. Kxe4 d5+ 16. Kd3 e4+ 17. Kxd4 Qf6+ 18. Ke3 Bc5+ 19. Ke2 dxc4 20. Be3 Qf3+ 21. Kd2 Bxe3+ 22. Kc3 Bxf2+ 23. Kxc4 b5+ 24. Kb4 h6 25. Ng6 a5# 0-1`;
+const id=await p.evaluate(t=>{const r=window.__data.parse(t,'amirdalv13_chess');window.__data.add(r.rows);return r.rows[0][0]},pgn);
+await p.evaluate(()=>window.__goPage(1));
+await p.fill('#q','Review this game: id '+id+' go');await p.click('#send');
+await p.waitForTimeout(500);
+await p.waitForFunction(()=>window.__gamefocus.moments().length>0,null,{timeout:90000});
+console.log(JSON.stringify(await p.evaluate(()=>window.__gamefocus.moments().map(m=>m.label+' | '+m.reason))));
+await p.fill('#q','Because I wanted to develop');await p.click('#send');await p.waitForTimeout(600);
+console.log('turn has moment 1:',await p.evaluate(()=>/CURRENT MOMENT 1 of/.test(window.__turns[window.__turns.length-1])));
+await p.fill('#q','next');await p.click('#send');await p.waitForTimeout(600);
+console.log('k after next',await p.evaluate(()=>window.__gamefocus.k()),await p.evaluate(()=>/CURRENT MOMENT 2 of/.test(window.__turns[window.__turns.length-1])));
+await p.evaluate(()=>[...document.querySelectorAll('.convbar button')].find(x=>/Next moment/.test(x.textContent)).click());await p.waitForTimeout(600);
+for(let q=0;q<6;q++){console.log('k t'+q,await p.evaluate(()=>window.__gamefocus.k()));await p.waitForTimeout(300)}console.log('k after button',await p.evaluate(()=>window.__gamefocus.k()),await p.evaluate(()=>window.__turns[window.__turns.length-1].slice(0,60)));
+console.log(await p.evaluate(()=>document.querySelector('.gftag').textContent));console.log(errs);await b.close()})();

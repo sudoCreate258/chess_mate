@@ -1,0 +1,10 @@
+const {chromium}=require('./lib/pw');
+(async()=>{const b=await chromium.launch();
+const p=await (await b.newContext({viewport:{width:390,height:780}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.claude={use:async()=>{const s=async(x,o)=>({text:'ok'});s.limits=async()=>({});s.json=s;return s}}});
+await p.goto('file://'+process.cwd()+'/coach_t.html');await p.waitForTimeout(3000);
+console.log('start pieces',await p.evaluate(()=>document.querySelectorAll('#board [data-p], #board g, #board image, #board use').length), await p.evaluate(()=>{const s=document.getElementById('board');return [...new Set([...s.children].map(c=>c.tagName))].join(',')+' n'+s.children.length}));
+const id=await p.evaluate(()=>GAMES.find(g=>g[3]==='W'&&/checkmate/i.test(g[4])&&g[12])[0]);
+await p.evaluate(id=>{const g=GAMES.find(x=>x[0]===id);window.__newgames.open(g,5)},id);await p.waitForTimeout(500);
+console.log('after open',await p.evaluate(()=>{const s=document.getElementById('board');return [...new Set([...s.children].map(c=>c.tagName))].join(',')+' n'+s.children.length+' fen '+window.__B.chess.fen()}));
+console.log(errs);await b.close()})();

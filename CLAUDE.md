@@ -18,12 +18,12 @@ Skeleton: <!doctype html><html><head><meta charset=utf8><meta name=viewport cont
 Publishing to the artifact (slug cbd3a491-5d52-428a-8b77-2ed29bb53c26) happens from a claude.ai session, not from here, unless this CLI has the artifact tool.
 
 ## Tests
-Playwright, headless Chromium, `npm i playwright`. Stub: window.claude={use:async()=>{const s=async(x,o)=>({text:'ok'});s.limits=async()=>({});s.json=s;return s}}. Test files are src/t*.js (some hardcode /opt/node22 paths; fix on first run). Test copy: prepend `<!doctype html><meta charset="utf-8">` to src/coach.html.
-Tests have side effects: t80.js rewrites src/brief.txt and many tests write PNG screenshots into the cwd. Run them from a temp copy of src/ (or move the outputs to a temp dir and `git checkout src/brief.txt`) so they never get committed.
+`npm i` then `npm test` (or `npm test -- t80 t81`). tests/run.js runs each tests/t*.js in its own OS temp dir holding coach.html (src/coach.html as built) and coach_t.html (doctype + charset prepended), so screenshots and generated files (t80's brief.txt) never touch the repo; KEEP=1 keeps the dir. PASS = exit 0, no timeout, no uncaught page error, no FAIL in output. Most tests have no assertions, so PASS means "runs clean", not "behaviour verified". Stub: window.claude={use:async()=>{const s=async(x,o)=>({text:'ok'});s.limits=async()=>({});s.json=s;return s}}.
+Tests require ./lib/pw (Playwright from node_modules, logs page errors). tests/helpers/ = old ad-hoc Playwright scripts (not in npm test; many load a missing test_page.html); tests/fixtures/ = their data. None of the helpers is used by any test. tests/stale/ = t67 t68 t75 t78 t86 t128 t129 t130 t132, excluded from npm test; they time out or look for page elements that no longer exist. Fix or delete; run one with `node tests/stale/t67.js` from a dir holding coach_t.html.
 
 ## Architecture
 - src/ = ~80 block*.js (IIFEs appended before the final `})();` of the main IIFE) + css*.css chain, joined by assemble_v50.py. Latest: block82.js, css39.css (v108).
 - Blocks share scope and wrap earlier functions: `var _x = fn; fn = function(){...; return _x.apply(this, arguments)}`.
 - html.nopanel hides the ppanel; Train content is harvested into Coach-tab cards by block58.
 - Planned: consolidate blocks into modules now that source is in git.
-- src/ holds build inputs (what assemble_v50.py reads), the t*.js tests, Playwright helpers and fixtures. Pruned in #1; pre-prune tag has the older experiments. Personal/scouting data (scoutdocs/, amirdalv13_twin.json, games CSV) was purged from all history; keep such data in data/private/ (gitignored).
+- src/ holds build inputs (what assemble_v50.py reads) plus engine sources the tests load (mini_chess.js, search.js) and the Python game checker; tests live in tests/. Pruned in #1; pre-prune tag has the older experiments. Personal/scouting data (scoutdocs/, amirdalv13_twin.json, games CSV) was purged from all history; keep such data in data/private/ (gitignored).

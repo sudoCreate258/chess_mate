@@ -1,0 +1,13 @@
+const {chromium}=require('../lib/pw');
+(async()=>{const b=await chromium.launch();
+const p=await b.newPage({viewport:{width:390,height:780}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.claude={use:async()=>null}});
+await p.goto('file://'+process.cwd()+'/coach_t.html');await p.waitForTimeout(3000);
+const tab=n=>p.evaluate(n=>{[...document.querySelectorAll('button')].find(x=>x.textContent.trim()===n).click()},n);
+await tab('Puzzles');await p.waitForTimeout(1200);
+await p.evaluate(()=>window.__pipbn.say('Review your lost game from Oct 22: the 6th move cost you a piece and the whole attack.'));await p.waitForTimeout(500);
+await p.screenshot({path:'t75a.png'});
+console.log(await p.evaluate(()=>['.toprow','.sgb','.pipbn','.bwrap','.bctl','.pwrap'].map(s=>{const e=document.querySelector(s);const r=e.getBoundingClientRect();return s+':'+Math.round(r.top)+'-'+Math.round(r.bottom)}).join(' ')));
+await tab('Spar');await p.waitForTimeout(800);await p.screenshot({path:'t75b.png'});
+await p.click('#vsNew');await p.waitForTimeout(1200);console.log('vs',await p.evaluate(()=>!document.getElementById('vsStop').hidden));
+console.log(errs);await b.close()})();

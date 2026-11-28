@@ -1,0 +1,7 @@
+const {chromium}=require('../lib/pw');
+(async()=>{const b=await chromium.launch();
+const p=await (await b.newContext({viewport:{width:390,height:780}})).newPage();
+await p.addInitScript(()=>{window.claude={use:async()=>{const s=async(x)=>({text:'ok'});s.limits=async()=>({});s.json=s;return s}}});
+await p.goto('file://'+process.cwd()+'/coach.html');await p.waitForTimeout(2000);
+console.log(await p.evaluate(()=>{const r=e=>{const x=document.querySelector(e);if(!x)return e+':none';const b=x.getBoundingClientRect();return e+':'+Math.round(b.width)+'x'+Math.round(b.height)+'@'+Math.round(b.top)};return ['#board','.pwrap','.pcoach','#train','.pnav','.sgb','#pgPlay'].map(r).join('\n')}));
+await p.screenshot({path:'pl.png'});await b.close()})();

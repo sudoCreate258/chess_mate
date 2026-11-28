@@ -1,0 +1,12 @@
+{
+  "name": "chess_mate",
+  "private": true,
+  "description": "Twin Coach: build inputs in src/, Playwright tests in tests/",
+  "scripts": {
+    "build": "cd src && python3 assemble_v50.py",
+    "test": "node tests/run.js"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1"
+  }
+}

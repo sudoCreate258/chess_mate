@@ -1,0 +1,10 @@
+const {chromium}=require('./lib/pw');
+(async()=>{const b=await chromium.launch();
+const p=await b.newPage({viewport:{width:390,height:780}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.claude={use:async()=>null}});
+await p.goto('file://'+process.cwd()+'/coach_t.html');await p.waitForTimeout(2500);
+console.log(await p.evaluate(()=>{const a=window.__rehab.acts('Review your lost games');return JSON.stringify(a.map(x=>x.label))}));
+await p.evaluate(()=>{const a=window.__rehab.acts('Want to review the games that went wrong?');const r=a.find(x=>/review/i.test(x.label));window.__r=r;r&&r.run()});await p.waitForTimeout(1200);
+console.log(await p.evaluate(()=>({cap:(document.getElementById('bcap')||{}).textContent,page:Math.round(document.querySelector('.pager').scrollLeft/document.querySelector('.pager').clientWidth),acts:[...document.querySelectorAll('.pipacts button')].map(b=>b.textContent)})));
+await p.screenshot({path:'t72.png'});
+console.log(errs);await b.close()})();

@@ -1,0 +1,14 @@
+const {chromium}=require('../lib/pw');
+(async()=>{const b=await chromium.launch();
+const W=+process.argv[2]||390,H=+process.argv[3]||780;
+const p=await (await b.newContext({viewport:{width:W,height:H}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.claude={use:async()=>{const s=async(x)=>({text:'ok'});s.limits=async()=>({});s.json=s;return s}};localStorage.setItem('twincoach-ideas',JSON.stringify([{ts:Date.now(),page:'Me',text:'We can stack some tabs',reply:'Change: stack',marks:0}]))});
+await p.goto('file://'+process.cwd()+'/coach.html');await p.waitForTimeout(2000);
+await p.evaluate(()=>{window.__stories.fromChat('I want a bigger board on the play screen. Allow the hint to show arrows please.');});
+console.log('board',await p.evaluate(()=>{const r=document.querySelector('#board').getBoundingClientRect();return Math.round(r.width)+'x'+Math.round(r.height)+' left '+Math.round(r.left)}));
+await p.screenshot({path:'bd.png'});
+await p.click('.sgb-sug');await p.waitForTimeout(400);
+console.log('slides',await p.evaluate(()=>document.querySelectorAll('.stslide').length));
+await p.evaluate(()=>document.querySelector('.stslide .strow button').click());await p.waitForTimeout(900);
+console.log(await p.evaluate(()=>document.querySelector('.sthead b').textContent+' / '+JSON.stringify(window.__stories.list().map(s=>s.status))));
+await p.screenshot({path:'sg.png'});console.log(errs);await b.close()})();
