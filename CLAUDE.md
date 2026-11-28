@@ -8,7 +8,7 @@ Single-file HTML app for Mike's chess training (Soviet-school method, cognitive-
 - Long-term plan: modular provider registry (Lichess amirdalv13, chess.com amirdalv13_chess, PGN libraries).
 - Mike builds from a phone: test at 412x860.
 - Be compressed and analytical; push back when he is wrong.
-- Always republish to artifact cbd3a491-5d52-428a-8b77-2ed29bb53c26 using its latest base_version. Never create a new artifact; the existing one holds the user's database.
+- Always read the artifact first, then republish to the same artifact (cbd3a491-5d52-428a-8b77-2ed29bb53c26). Never create a new one; it holds the user's database. Keep its existing capabilities.
 
 ## Build (verified: reproduces dist byte-for-byte from a clean checkout)
     cd src && python3 assemble_v50.py      # writes src/coach.html
@@ -26,4 +26,4 @@ Tests have side effects: t80.js rewrites src/brief.txt and many tests write PNG 
 - Blocks share scope and wrap earlier functions: `var _x = fn; fn = function(){...; return _x.apply(this, arguments)}`.
 - html.nopanel hides the ppanel; Train content is harvested into Coach-tab cards by block58.
 - Planned: consolidate blocks into modules now that source is in git.
-- src/ also holds old experiments and data packs; prune after confirming what assemble_v50.py reads.
+- src/ holds only build inputs (what assemble_v50.py reads), tests, Playwright helpers and their fixtures; pruned in #1 (pre-prune tag has the old files).
