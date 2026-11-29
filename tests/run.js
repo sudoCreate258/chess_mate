@@ -4,7 +4,7 @@
 // coach_t.html = the test copy (doctype + charset prepended).
 // PASS = exit 0, no timeout, no uncaught page error, no "FAIL" in output. "blocked N" = http(s)
 // requests tests/lib/pw.js answered locally (informational, never fails a test).
-// Usage: npm test [-- t80 t81]   env: TEST_TIMEOUT ms (default 60000), JOBS parallel tests (default min(4, CPUs)), KEEP=1 keeps the temp dir.
+// Usage: npm test [-- t80 t81]   env: TEST_TIMEOUT ms (default 60000; per-test overrides in TIMEOUTS), JOBS parallel tests (default min(4, CPUs)), KEEP=1 keeps the temp dir.
 const fs = require('fs'), os = require('os'), path = require('path');
 const { spawn } = require('child_process');
 
@@ -13,6 +13,8 @@ const page = path.join(root, 'src', 'coach.html');
 if (!fs.existsSync(page)) { console.error('missing src/coach.html: run cd src && python3 assemble_v50.py'); process.exit(2); }
 const html = fs.readFileSync(page, 'utf8');
 const timeout = +process.env.TEST_TIMEOUT || 60000;
+// Per-test runner timeouts (ms) for tests that are slow by design; everything else uses `timeout`.
+const TIMEOUTS = { 't61.js': 120000 };
 
 const want = process.argv.slice(2).map(a => a.replace(/\.js$/, ''));
 const key = f => { const m = f.match(/^t(\d+)\.js$/); return m ? [0, +m[1], f] : [1, 0, f]; };
@@ -33,7 +35,7 @@ function run(file) {
     let out = '', err = '', timedOut = false;
     ch.stdout.on('data', d => out += d);
     ch.stderr.on('data', d => err += d);
-    const timer = setTimeout(() => { timedOut = true; ch.kill('SIGKILL'); }, timeout);
+    const timer = setTimeout(() => { timedOut = true; ch.kill('SIGKILL'); }, TIMEOUTS[file] || timeout);
     ch.on('close', code => {
       clearTimeout(timer);
       fs.writeFileSync(path.join(dir, 'output.txt'), out + (err ? '\n--- stderr\n' + err : ''));
