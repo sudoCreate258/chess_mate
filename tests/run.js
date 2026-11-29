@@ -3,7 +3,7 @@
 // files land there, never in src/). Pages: coach.html = src/coach.html as built,
 // coach_t.html = the test copy (doctype + charset prepended).
 // PASS = exit 0, no timeout, no uncaught page error, no "FAIL" in output.
-// Usage: npm test [-- t80 t81]   env: TEST_TIMEOUT ms (default 60000), KEEP=1 keeps the temp dir.
+// Usage: npm test [-- t80 t81]   env: TEST_TIMEOUT ms (default 60000), JOBS parallel tests (default min(4, CPUs)), KEEP=1 keeps the temp dir.
 const fs = require('fs'), os = require('os'), path = require('path');
 const { spawn } = require('child_process');
 
@@ -46,7 +46,7 @@ function run(file) {
 }
 
 (async () => {
-  const jobs = +process.env.TEST_JOBS || Math.max(1, Math.min(4, os.cpus().length));
+  const jobs = +process.env.JOBS || +process.env.TEST_JOBS || Math.max(1, Math.min(4, os.cpus().length));
   const results = new Array(files.length); let next = 0;
   await Promise.all(Array.from({ length: jobs }, async () => {
     while (next < files.length) { const i = next++; results[i] = await run(files[i]); }
