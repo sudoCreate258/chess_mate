@@ -3,7 +3,7 @@
   "private": true,
   "description": "Twin Coach: build inputs in src/, Playwright tests in tests/",
   "scripts": {
-    "build": "cd src && python3 assemble_v50.py",
+    "build": "node scripts/build.js",
     "test": "node tests/run.js"
   },
   "devDependencies": {
