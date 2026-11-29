@@ -1779,7 +1779,11 @@ window.__cyc = (function(){
     for (var f = 0; f < 8; f++) for (var r = 0; r < 8; r++) {
       var s = sqN(f, r), x = (fl ? 7 - f : f) * S, y = (fl ? r : 7 - r) * S;
       mk("rect", {x:x, y:y, width:S, height:S, fill:isLight(s) ? "var(--sqL)" : "var(--sqD)", "data-sq":s}, sgBoardEl);
-      var h = o.hl && o.hl[s]; if (h) mk("rect", {x:x, y:y, width:S, height:S, fill:h, opacity:".6", "pointer-events":"none"}, sgBoardEl);
+      var h = o.hl && o.hl[s], hm = h && /^(dot|ring) (.+)$/.exec(h);
+      // "dot <colour>" marks a quiet legal destination, "ring <colour>" a capture; drawn before the glyph so the piece stays on top
+      if (hm && hm[1] === "dot") mk("circle", {cx:x + S / 2, cy:y + S / 2, r:9, fill:hm[2], opacity:".45", "pointer-events":"none", "data-hint":"dot", "data-sq":s}, sgBoardEl);
+      else if (hm) mk("circle", {cx:x + S / 2, cy:y + S / 2, r:21.5, fill:"none", stroke:hm[2], "stroke-width":"5", opacity:".6", "pointer-events":"none", "data-hint":"ring", "data-sq":s}, sgBoardEl);
+      else if (h) mk("rect", {x:x, y:y, width:S, height:S, fill:h, opacity:".6", "pointer-events":"none"}, sgBoardEl);
       if (o.labels) {
         if ((fl ? f === 7 : f === 0)) { var t = mk("text", {x:x + 2, y:y + 10, "font-size":"11", fill:"var(--fg)", opacity:".75", "pointer-events":"none"}, sgBoardEl); t.textContent = r + 1; }
         if ((fl ? r === 7 : r === 0)) { var t2 = mk("text", {x:x + S - 8, y:y + S - 3, "font-size":"11", fill:"var(--fg)", opacity:".75", "pointer-events":"none"}, sgBoardEl); t2.textContent = FILES[f]; }
@@ -1957,9 +1961,14 @@ window.__cyc = (function(){
       sgSay((ok ? "Yes. " : "The engine's choice was ") + (mv ? mv.san : "") + " (" + q.top.from + "→" + q.top.to + ", shallow engine). Now play a move that takes it away: click your piece, then its square.", ok ? "good" : "bad");
       q.stage = 2; q.sel = null; q.base = q.top.score;
     } else if (q.stage === 2) {
-      if (!q.sel) { var pcs = q.c.get(s); if (pcs && pcs.color === q.side) { q.sel = s; var h = {}; h[s] = "var(--brass)"; sgDraw({labels:true, chess:q.c, flipped:q.side === "b", hl:h}); } return; }
+      var pcs = q.c.get(s), own = pcs && pcs.color === q.side;
+      if (q.sel && s === q.sel) { q.sel = null; sgProphyHints(q); return; }  // tap the selected piece again: deselect
+      if (own) { q.sel = s; sgProphyHints(q); return; }                     // select, or switch to another own piece
+      if (!q.sel) return;
+      var legal = q.c.moves({square:q.sel, verbose:true}).some(function(x){ return x.to === s; });
+      if (!legal) { sgSay("Not a legal move for that piece. Tap a marked square, or another of your pieces.", "bad"); return; }  // keep the selection
       var m = q.c.move({from:q.sel, to:s, promotion:"q"});
-      if (!m) { q.sel = null; sgDraw({labels:true, chess:q.c, flipped:q.side === "b"}); sgSay("Not legal. Pick the piece again.", "bad"); return; }
+      if (!m) { sgSay("Not a legal move for that piece. Tap a marked square, or another of your pieces.", "bad"); return; }
       q.done = true; soundFor(q.c, m); var after = q.c.fen(); sgSay("Checking " + m.san + "…");
       engineAll(after, 2).then(function(all2){
         var t2 = all2 && all2.length ? all2[0].score : -99999, drop = q.base - t2, ok2 = drop >= 50;
@@ -1973,6 +1982,13 @@ window.__cyc = (function(){
     }
   }
   var sgPro = 0;
+  // legal-move hints for the selected piece: chess.js legal moves (pins and checks respected), origin brass, dots and rings
+  function sgProphyHints(q){
+    var h = {};
+    if (q.sel) { h[q.sel] = "var(--brass)"; q.c.moves({square:q.sel, verbose:true}).forEach(function(m){ h[m.to] = (m.captured ? "ring " : "dot ") + "var(--fg)"; }); }
+    sgDraw({labels:true, chess:q.c, flipped:q.side === "b", hl:h});
+  }
+  window.__prophy = {state:function(){ var q = SG.q; return SG.mode === "prophy" && q && q.c ? {fen:q.c.fen(), side:q.side, stage:q.stage, sel:q.sel || null, done:!!q.done} : null; }};  // read-only, for tests
   // hear the drills
   var sgLast = "";
   function sgHear(){
