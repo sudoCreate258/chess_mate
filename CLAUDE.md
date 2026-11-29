@@ -11,8 +11,9 @@ Single-file HTML app for Mike's chess training (Soviet-school method, cognitive-
 - Always read the artifact first, then republish to the same artifact (cbd3a491-5d52-428a-8b77-2ed29bb53c26). Never create a new one; it holds the user's database. Keep its existing capabilities.
 
 ## Build (verified: reproduces dist byte-for-byte from a clean checkout)
-    cd src && python3 assemble_v50.py      # writes src/coach.html
+    npm run build      # scripts/build.js: assemble_v50.py -> src/coach.html, then dist/index.html
     dist/index.html = skeleton + "\n" + src/coach.html + </body></html>
+tests/t_dist.js rebuilds into a temp dir and fails if the committed src/coach.html or dist/index.html differ.
 (the newline goes right after <body>; without it the output differs at byte 531)
 Skeleton: <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 Publishing to the artifact (slug cbd3a491-5d52-428a-8b77-2ed29bb53c26) happens from a claude.ai session, not from here, unless this CLI has the artifact tool.

@@ -7920,6 +7920,7 @@ window.__cyc = (function(){
     }
     var _sp = startPuzzle; startPuzzle = function(p){
       _sp.apply(this, arguments);
+      if (!p) return; // nothing to start (e.g. "misses" with no misses yet): base startPuzzle already said so
       R.orig = p; R.step = 0; R.first = ""; R.paid = false; R.t0 = Date.now(); R.tEnd = 0; R.need = needFor(p);
       R.par = Math.round((12 + Math.max(0, (p.rating || 800) - 500) / 60) * R.need);
       setTimeout(function(){ if (P.cur === p) label(); }, 50);
