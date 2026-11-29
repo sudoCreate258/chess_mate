@@ -1,11 +1,14 @@
 // Playwright resolved through node_modules. Wraps chromium.launch so every page:
 // - reports uncaught page errors on stderr as "PAGEERROR: ..." (run.js fails a test on them);
-// - gets Math.random seeded (mulberry32) and Date fixed via clock.setFixedTime, so drills,
+// - gets Math.random seeded (mulberry32) and Date fixed at FIXED_TIME via clock.setFixedTime, so drills,
 //   weekday pools and picks are the same on every run. Timers keep running (no clock.install).
 const pw = require('playwright');
 
 const SEED = 0x2b2b2b2b;
-const FIXED_TIME = new Date(2026, 0, 14, 12, 0, 0); // Wednesday, local noon, not in the HOL table
+// Default: Saturday 2026-01-17 12:00 local (not in the HOL table). A test can override it by setting
+// process.env.TEST_DATE before requiring this file, e.g. '2026-01-14T12:00:00' (no Z = local time).
+const FIXED_TIME = process.env.TEST_DATE ? new Date(process.env.TEST_DATE) : new Date(2026, 0, 17, 12, 0, 0);
+if (isNaN(FIXED_TIME)) throw new Error('bad TEST_DATE: ' + process.env.TEST_DATE);
 
 function seedRandom(seed) {
   let a = seed >>> 0;
