@@ -1,5 +1,6 @@
 // Playwright resolved through node_modules. Wraps chromium.launch so every page:
 // - reports uncaught page errors on stderr as "PAGEERROR: ..." (run.js fails a test on them);
+// - never touches the network (see blockNetwork);
 // - gets Math.random seeded (mulberry32) and Date fixed at FIXED_TIME via clock.setFixedTime, so drills,
 //   weekday pools and picks are the same on every run. Timers keep running (no clock.install).
 const pw = require('playwright');
@@ -20,7 +21,18 @@ function seedRandom(seed) {
   };
 }
 
-async function prepare(target) { // target: BrowserContext (page.context() shares clock and init scripts)
+// No network: file:, data:, blob: and about: load normally (they are not routed); every http(s)
+// request is answered locally. Stylesheets get an empty text/css body, the rest is aborted.
+// Each one is logged as "BLOCKED: <url>"; run.js counts them per test.
+async function blockNetwork(route) {
+  const req = route.request();
+  process.stderr.write('BLOCKED: ' + req.url() + '\n');
+  if (req.resourceType() === 'stylesheet') await route.fulfill({ status: 200, contentType: 'text/css', body: '' });
+  else await route.abort('blockedbyclient');
+}
+
+async function prepare(target) { // target: BrowserContext (page.context() shares clock, init scripts and routes)
+  await target.route(/^https?:/i, blockNetwork);
   await target.addInitScript(seedRandom, SEED);
   await target.clock.setFixedTime(FIXED_TIME);
 }

@@ -2,7 +2,8 @@
 // npm test: runs every top-level tests/t*.js (not tests/stale/ or tests/helpers/) in its own temp dir (screenshots and generated
 // files land there, never in src/). Pages: coach.html = src/coach.html as built,
 // coach_t.html = the test copy (doctype + charset prepended).
-// PASS = exit 0, no timeout, no uncaught page error, no "FAIL" in output.
+// PASS = exit 0, no timeout, no uncaught page error, no "FAIL" in output. "blocked N" = http(s)
+// requests tests/lib/pw.js answered locally (informational, never fails a test).
 // Usage: npm test [-- t80 t81]   env: TEST_TIMEOUT ms (default 60000), JOBS parallel tests (default min(4, CPUs)), KEEP=1 keeps the temp dir.
 const fs = require('fs'), os = require('os'), path = require('path');
 const { spawn } = require('child_process');
@@ -36,11 +37,13 @@ function run(file) {
     ch.on('close', code => {
       clearTimeout(timer);
       fs.writeFileSync(path.join(dir, 'output.txt'), out + (err ? '\n--- stderr\n' + err : ''));
+      const blocked = (err.match(/^BLOCKED: /gm) || []).length; // network requests pw.js answered locally; informational
+      err = err.split('\n').filter(l => !/^BLOCKED: /.test(l)).join('\n');
       const why = timedOut ? 'timeout' :
         code !== 0 ? 'exit ' + code + ': ' + (err.trim().split('\n').find(l => /Error|error/.test(l)) || err.trim().split('\n').pop() || '') :
         /PAGEERROR: /.test(err) ? 'page error: ' + err.match(/PAGEERROR: (.*)/)[1] :
         /\bFAIL\b/.test(out) ? 'FAIL in output: ' + out.split('\n').find(l => /\bFAIL\b/.test(l)) : '';
-      resolve({ file, ok: !why, why: why.slice(0, 160), ms: Date.now() - t0 });
+      resolve({ file, ok: !why, why: why.slice(0, 160), ms: Date.now() - t0, blocked });
     });
   });
 }
@@ -51,9 +54,9 @@ function run(file) {
   await Promise.all(Array.from({ length: jobs }, async () => {
     while (next < files.length) { const i = next++; results[i] = await run(files[i]); }
   }));
-  for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.file.padEnd(16)} ${(r.ms / 1000).toFixed(1).padStart(5)}s${r.ok ? '' : '  ' + r.why}`);
-  const pass = results.filter(r => r.ok).length;
-  console.log(`\n${pass} passed, ${results.length - pass} failed, ${results.length} total`);
+  for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.file.padEnd(16)} ${(r.ms / 1000).toFixed(1).padStart(5)}s  blocked ${String(r.blocked).padStart(2)}${r.ok ? '' : '  ' + r.why}`);
+  const pass = results.filter(r => r.ok).length, blocked = results.reduce((s, r) => s + r.blocked, 0);
+  console.log(`\n${pass} passed, ${results.length - pass} failed, ${results.length} total, ${blocked} network requests blocked`);
   console.log(process.env.KEEP ? 'outputs kept in ' + tmp : 'outputs in ' + tmp + ' (deleted; KEEP=1 to keep)');
   if (!process.env.KEEP) fs.rmSync(tmp, { recursive: true, force: true });
   process.exit(pass === results.length ? 0 : 1);
