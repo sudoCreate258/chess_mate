@@ -20,14 +20,16 @@ const numbered = sans => sans.split(' ').map((m, i) => (i % 2 ? '' : (i / 2 + 1)
   // Lichess: two new games + one that repeats GAMES[1] (same date and moves) under a different id
   const lichessGames = [
     { tags: { Event: 'Rated rapid game', Site: 'https://lichess.org/TstAAAA1', Date: '2026.11.27', White: 'amirdalv13', Black: 'Test Opponent A', Result: '1-0', UTCDate: '2026.11.27', UTCTime: '18:00:00', WhiteElo: '1500', BlackElo: '1480', TimeControl: '600+0', Termination: 'Normal', Opening: 'Italian Game' }, moves: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6' },
-    { tags: { Event: 'Rated rapid game', Site: 'https://lichess.org/TstAAAA2', Date: '2026.11.28', White: 'Test Opponent B', Black: 'amirdalv13', Result: '1-0', UTCDate: '2026.11.28', UTCTime: '09:30:00', WhiteElo: '1510', BlackElo: '1495', TimeControl: '600+0', Termination: 'Normal', Opening: 'Scandinavian Defense' }, moves: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5' },
+    { tags: { Event: 'Rated rapid game', Site: 'https://lichess.org/TstAAAA2', Date: '2026.11.28', White: 'Test Opponent B', Black: 'amirdalv13', Result: '1-0', UTCDate: '2026.11.28', UTCTime: '09:30:00', WhiteElo: '1510', BlackElo: '1495', TimeControl: '600+0', Termination: 'Time forfeit', Opening: 'Scandinavian Defense' }, moves: '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5' },
     { tags: { Event: 'Rated rapid game', Site: 'https://lichess.org/TstAAAA3', Date: base.g1[1], White: base.g1[2] === 'W' ? 'amirdalv13' : 'Test Opponent C', Black: base.g1[2] === 'W' ? 'Test Opponent C' : 'amirdalv13', Result: '1/2-1/2', UTCDate: base.g1[1], UTCTime: '12:00:00' }, moves: numbered(base.g1[12]) },
   ].map(pgn).join('\n\n');
   // chess.com: GAMES[0] again (same uuid prefix) + one new game
   const ccMonth = { games: [
     { uuid: base.g0[0] + '-0000-0000-0000-000000000000', end_time: Date.UTC(2026, 10, 27, 20) / 1000,
       pgn: pgn({ tags: { Event: 'Live Chess', Date: base.g0[1], White: base.g0[2] === 'W' ? 'amirdalv13_chess' : 'Test Opponent D', Black: base.g0[2] === 'W' ? 'Test Opponent D' : 'amirdalv13_chess', Result: '*' }, moves: numbered(base.g0[12]) }) },
-    { uuid: 'feedface-0000-0000-0000-000000000000', end_time: Date.UTC(2026, 10, 27, 21) / 1000,
+    { uuid: 'feedface-0000-0000-0000-000000000000', end_time: Date.UTC(2026, 10, 27, 21) / 1000, rules: 'chess', time_control: '900+10',
+      eco: 'https://www.chess.com/openings/Queens-Gambit-Declined-Normal-Defense-3.Nc3-Nf6',
+      white: { username: 'amirdalv13_chess', rating: 1200, result: 'win' }, black: { username: 'Test Opponent E', rating: 1190, result: 'resigned' },
       pgn: pgn({ tags: { Event: 'Live Chess', Date: '2026.11.27', White: 'amirdalv13_chess', Black: 'Test Opponent E', Result: '1-0', WhiteElo: '1200', BlackElo: '1190', TimeControl: '900+10', Termination: 'amirdalv13_chess won by resignation' }, moves: '1. d4 d5 2. c4 e6 3. Nc3 Nf6' }) },
   ] };
 
@@ -56,6 +58,20 @@ const numbered = sans => sans.split(' ').map((m, i) => (i % 2 ? '' : (i / 2 + 1)
   const ids = await p.evaluate(() => GAMES.filter(g => /^(LTstAAAA|feedface)/.test(g[0])).map(g => g[0]).sort());
   console.log('pulled ids', ids.join(' '));
   if (ids.join() !== 'LTstAAAA1,LTstAAAA2,feedface') fail('expected exactly the 3 synthetic new games');
+  // pulled rows must use the built-in games' labels (termination, time control, opening form)
+  const rows = await p.evaluate(() => {
+    const builtin = GAMES.filter(g => !/^(LTstAAAA|feedface)/.test(g[0]));
+    return { terms: [...new Set(builtin.map(g => g[4]))], tcs: [...new Set(builtin.map(g => g[5]))],
+      got: GAMES.filter(g => /^(LTstAAAA|feedface)/.test(g[0])).map(g => ({ id: g[0], res: g[3], term: g[4], tc: g[5], op: g[6] })) };
+  });
+  console.log('labels', JSON.stringify(rows.got));
+  for (const r of rows.got) {
+    if (!rows.terms.includes(r.term)) fail(r.id + ' termination "' + r.term + '" not in ' + rows.terms.join('/'));
+    if (!rows.tcs.includes(r.tc)) fail(r.id + ' time control "' + r.tc + '" not in ' + rows.tcs.join('/'));
+    if (!r.op || /['\-:,]/.test(r.op) || r.op.length > 40) fail(r.id + ' opening not in built-in form: "' + r.op + '"');
+  }
+  const ff = rows.got.find(r => r.id === 'feedface');
+  if (ff.op !== 'Queens Gambit Declined Normal Defense 3.' || ff.term !== 'resignation' || ff.tc !== '15+10' || ff.res !== 'W') fail('chess.com row fields: ' + JSON.stringify(ff));
 
   seen.length = 0;
   const s2 = await pull(); console.log('pull 2:', s2);

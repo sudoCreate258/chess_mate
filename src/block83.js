@@ -16,6 +16,13 @@
       }, function(){ var e = new Error("can't be reached from this view"); e.blocked = true; throw e; });
     }
     function parseOne(pgn, me){ var r = window.__data.parse(pgn, me); return r.rows[0] || null; }
+    // ---- labels in the built-in games' vocabulary: g[4] resignation|checkmate|time|abandoned (draws: "draw"),
+    // g[5] "15+10" | "10+0" | "daily", g[6] chess.com ECO slug words, apostrophes dropped, max 40 chars
+    function tcLabel(t){ t = String(t || ""); if (!t || t === "-" || t.indexOf("/") > -1) return "daily"; var m = t.match(/^(\d+)(?:\+(\d+))?$/); return m ? Math.round(+m[1] / 60) + "+" + (m[2] || 0) : t; }
+    function opLabel(s){ return String(s || "").replace(/^https?:\/\/[^/]+\/openings\//, "").replace(/['\u2019]/g, "").replace(/[-:,]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 40); }
+    var CC_TERM = {checkmated:"checkmate", resigned:"resignation", timeout:"time", abandoned:"abandoned"};
+    function ccTerm(g){ var w = g.white && g.white.result, b = g.black && g.black.result; if (w === "win") return CC_TERM[b] || b || ""; if (b === "win") return CC_TERM[w] || w || ""; return "draw"; }
+    function liTerm(c, row){ var t = (c.match(/\[Termination "([^"]*)"\]/) || [])[1] || ""; if (row[3] === "D") return "draw"; if (/time/i.test(t)) return "time"; if (/abandon/i.test(t)) return "abandoned"; return /#$/.test(row[12]) ? "checkmate" : "resignation"; }
     var PROVIDERS = [
       {id:"lichess", label:"Lichess", user:"amirdalv13",
         pull:function(since){
@@ -26,6 +33,8 @@
             String(text).split(/(?=\[Event )/).forEach(function(c){
               if (!/\[White /.test(c)) return; var row = parseOne(c, me); if (!row) return;
               var site = (c.match(/\[Site "https?:\/\/lichess\.org\/(\w{8})/) || [])[1]; if (site) row[0] = "L" + site;
+              if ((c.match(/\[Variant "([^"]*)"\]/) || [])[1] && !/standard/i.test(c.match(/\[Variant "([^"]*)"\]/)[1])) return;
+              row[4] = liTerm(c, row); row[5] = tcLabel((c.match(/\[TimeControl "([^"]*)"\]/) || [])[1]); row[6] = opLabel(row[6]);
               var ut = (c.match(/\[UTCDate "([\d.]+)"\]/) || [])[1], tm = (c.match(/\[UTCTime "([\d:]+)"\]/) || [])[1];
               if (ut) { var p = ut.split("."), q = (tm || "0:0:0").split(":"), ms = Date.UTC(+p[0], +p[1] - 1, +p[2], +q[0], +q[1], +q[2]); if (ms + 1 > last) last = ms + 1; }
               rows.push(row);
@@ -44,7 +53,9 @@
             return months.reduce(function(p, u){ return p.then(function(){ return get(u, "application/json").then(function(mo){
               (mo && mo.games || []).forEach(function(g){
                 var end = (g.end_time || 0) * 1000; if (!g.pgn || end < since) return;
+                if (g.rules && g.rules !== "chess") return;
                 var row = parseOne(g.pgn, me); if (!row) return; if (g.uuid) row[0] = String(g.uuid).slice(0, 8);
+                row[4] = ccTerm(g); row[5] = tcLabel(g.time_control); row[6] = opLabel(g.eco || (g.pgn.match(/\[ECOUrl "([^"]*)"\]/) || [])[1] || row[6]);
                 if (end + 1 > last) last = end + 1; rows.push(row);
               });
             }); }); }, Promise.resolve()).then(function(){ return {rows:rows, cursor:last}; });
