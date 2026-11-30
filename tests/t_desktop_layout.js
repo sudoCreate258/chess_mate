@@ -4,6 +4,7 @@
 // board. At 412x860 the Play page stays a single column. (The board caption #bcap lives on the Me page, not
 // Play, so it is not checked here.)
 const { chromium } = require('./lib/pw');
+const { boardStill } = require('./lib/board');
 const fail = m => { throw new Error('FAIL ' + m); };
 
 (async () => {
@@ -39,6 +40,7 @@ const fail = m => { throw new Error('FAIL ' + m); };
       await p.locator('#sight').waitFor({ state: 'visible', timeout: 5000 });
       const g2 = await geo(); inside(g2, 'sight'); inside(g2, 'board');
       if (!(g2.board.r <= g2.sight.l)) fail(`${w}x${h}: sight panel should be right of the board`);
+      await boardStill(p);
       const c = await p.evaluate(() => { const r = document.querySelector('#board rect[data-sq="e4"]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
       await p.mouse.click(c[0], c[1]);
       await p.waitForFunction(() => window.__prophy.state().stage === 2, null, { timeout: 5000 }).catch(() => fail(`${w}x${h}: tap on the main board did not reach the drill`));

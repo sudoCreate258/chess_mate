@@ -1,4 +1,5 @@
 const { chromium } = require('./lib/pw');
+const { boardStill } = require('./lib/board');
 (async()=>{
   const b = await chromium.launch(); const p = await b.newPage({viewport:{width:412,height:860}}); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   await p.addInitScript(()=>{window.claude={use:async()=>{const s=async(x,o)=>({text:'ok'});s.limits=async()=>({});s.json=s;return s}}});
@@ -10,6 +11,7 @@ const { chromium } = require('./lib/pw');
   // tap the queen's square named in the prompt (works for either board orientation)
   const qs = await p.evaluate(()=>{const m=document.getElementById('sgQ').textContent.match(/queen is on ([a-h][1-8])/); return m && m[1]});
   if (!qs) throw new Error('FAIL no queen square in prompt: ' + await p.textContent('#sgQ'));
+  await boardStill(p);
   bt = await p.evaluate(sq=>{const r=document.querySelector('#board rect[data-sq="'+sq+'"]').getBoundingClientRect(); return [r.x+r.width/2, r.y+r.height/2]}, qs);
   await p.mouse.click(bt[0], bt[1]); await p.waitForTimeout(200);
   const marked = await p.evaluate(()=>document.querySelectorAll('#board rect[fill="var(--brass)"]').length);
