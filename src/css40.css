@@ -1,0 +1,21 @@
+/* v111: wide screens. Nothing here matches below 600px wide, so the phone layout is unchanged. */
+/* quick fix: the Play page scrolls vertically when its content is taller than the viewport */
+@media (min-width:600px){
+  .pg-play{overflow-y:auto;overscroll-behavior-y:contain}
+}
+/* real fix: landscape from 900px, two columns. The board is on the left, as large as the width and the
+   height below the top bars allow; the controls, drill card and docked sight drill are on the right.
+   Explicit rows with a final 1fr track: the board spans all of them, so its height goes to the 1fr
+   track instead of stretching the right column's rows. */
+@media (min-width:900px) and (orientation:landscape){
+  .pfront{max-width:none;display:grid;--bsz:min(calc(100vw - 520px),calc(100vh - 64px - var(--bar,0px)));
+    grid-template-columns:var(--bsz) minmax(320px,480px);grid-template-rows:repeat(30,auto) 1fr;
+    column-gap:20px;row-gap:0;justify-content:center;align-content:start;align-items:start}
+  .pfront>*{grid-column:2;min-width:0;margin-bottom:6px}
+  /* earlier .pfront .bwrap rules cap the board with !important (680px, viewport-height formulas) */
+  .pfront>.bwrap{grid-column:1;grid-row:1 / -1;width:var(--bsz)!important;max-width:none!important;margin:0!important;align-self:start}
+  /* the Pip bar is full-bleed (100vw, negative margin) on phones; here it fits the right column */
+  .pfront>.sgb.sgb-inline{width:auto;margin-left:0;margin-right:0}
+  .pfront .bctl{flex-wrap:wrap;overflow-x:visible;justify-content:flex-start}
+  .pfront>.tdrill,.pfront>#sight{margin-left:0;margin-right:0}
+}
