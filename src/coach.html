@@ -8541,6 +8541,12 @@ window.__cyc = (function(){
     function dock(){ try { if (sgEl && !sgEl.hidden && sgEl.parentNode !== host) host.insertBefore(sgEl, wu.nextSibling); host.classList.toggle("sightdock", !!(sgEl && !sgEl.hidden)); } catch (e) {} }
     function sync(){ dock(); var on = screen === "train" && (!document.getElementById("sight") || document.getElementById("sight").hidden); if (bar.hidden === on) { bar.hidden = !on; if (on) draw(); } }
     var _ss = setScreen; setScreen = function(n){ var r = _ss.apply(this, arguments); sync(); return r; };
+    // dock in the same task the drill opens or closes, so the board is where it ends up before the first frame
+    // (sightGo calls openSight by name, then scrollIntoView: the dock must already be in place)
+    var _os = openSight; openSight = function(){ var r = _os.apply(this, arguments); sync(); return r; };
+    var _cs = closeSight; closeSight = function(){ var r = _cs.apply(this, arguments); sync(); return r; };
+    // other paths keep the original references (the Exit button's listener): catch them before paint too
+    try { if (sgEl) new MutationObserver(sync).observe(sgEl, {attributes:true, attributeFilter:["hidden"]}); } catch (e) {}
     var tk = 0; setInterval(function(){ sync(); tk++; if (tk % 6 === 0 && !bar.hidden && !bar.contains(document.activeElement)) draw(); }, 700);
     sync();
   })();

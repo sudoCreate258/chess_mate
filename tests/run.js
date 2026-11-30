@@ -4,7 +4,7 @@
 // coach_t.html = the test copy (doctype + charset prepended).
 // PASS = exit 0, no timeout, no uncaught page error, no "FAIL" in output. "blocked N" = http(s)
 // requests tests/lib/pw.js answered locally (informational, never fails a test).
-// Usage: npm test [-- t80 t81]   env: TEST_TIMEOUT ms (default 60000; per-test overrides in TIMEOUTS), JOBS parallel tests (default min(4, CPUs)), KEEP=1 keeps the temp dir.
+// Usage: npm test [-- t80 t81]   env: TEST_TIMEOUT ms (default 60000; per-test overrides in TIMEOUTS), JOBS parallel tests (default min(4, CPUs)), KEEP=1 keeps the temp dir (failing tests' folders are always kept).
 const fs = require('fs'), os = require('os'), path = require('path');
 const { spawn } = require('child_process');
 
@@ -59,7 +59,14 @@ function run(file) {
   for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.file.padEnd(16)} ${(r.ms / 1000).toFixed(1).padStart(5)}s  blocked ${String(r.blocked).padStart(2)}${r.ok ? '' : '  ' + r.why}`);
   const pass = results.filter(r => r.ok).length, blocked = results.reduce((s, r) => s + r.blocked, 0);
   console.log(`\n${pass} passed, ${results.length - pass} failed, ${results.length} total, ${blocked} network requests blocked`);
-  console.log(process.env.KEEP ? 'outputs kept in ' + tmp : 'outputs in ' + tmp + ' (deleted; KEEP=1 to keep)');
-  if (!process.env.KEEP) fs.rmSync(tmp, { recursive: true, force: true });
+  // a failing test's folder (output.txt, screenshots) is always kept; KEEP=1 keeps the passing ones too
+  const failed = results.filter(r => !r.ok);
+  for (const r of failed) console.log('kept failing output: ' + path.join(tmp, r.file.slice(0, -3)));
+  if (process.env.KEEP) console.log('outputs kept in ' + tmp);
+  else {
+    for (const r of results) if (r.ok) fs.rmSync(path.join(tmp, r.file.slice(0, -3)), { recursive: true, force: true });
+    if (!failed.length) fs.rmSync(tmp, { recursive: true, force: true });
+    console.log(failed.length ? 'passing outputs deleted (KEEP=1 to keep)' : 'outputs in ' + tmp + ' (deleted; KEEP=1 to keep)');
+  }
   process.exit(pass === results.length ? 0 : 1);
 })();

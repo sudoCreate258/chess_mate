@@ -2,6 +2,7 @@
 // moves, rings for captures); tapping another own piece switches; an illegal tap keeps the selection;
 // tapping the selected piece deselects; a legal tap plays the move. Seeded random picks the position.
 const { chromium } = require('./lib/pw');
+const { boardStill } = require('./lib/board');
 const fail = m => { throw new Error('FAIL ' + m); };
 
 (async () => {
@@ -13,6 +14,7 @@ const fail = m => { throw new Error('FAIL ' + m); };
 
   const st = () => p.evaluate(() => window.__prophy && window.__prophy.state());
   const tap = async sq => {
+    await boardStill(p);
     const c = await p.evaluate(s => { const r = document.querySelector('#board rect[data-sq="' + s + '"]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, sq);
     await p.mouse.click(c[0], c[1]); await p.waitForTimeout(150);
   };
