@@ -8594,7 +8594,7 @@ window.__cyc = (function(){
           var base = "https://api.chess.com/pub/player/" + encodeURIComponent(this.user.toLowerCase()) + "/games/", me = this.user;
           return get(base + "archives", "application/json").then(function(a){
             var from = new Date(since), key = from.getUTCFullYear() * 100 + from.getUTCMonth() + 1;
-            var months = (a && a.archives || []).filter(function(u){ var m = u.match(/(\d{4})\/(\d{2})$/); return m && (+m[1] * 100 + +m[2]) >= key; }).slice(-3);
+            var months = (a && a.archives || []).filter(function(u){ var m = u.match(/(\d{4})\/(\d{2})$/); return m && (+m[1] * 100 + +m[2]) >= key; });
             var rows = [], last = since;
             // serial on purpose: chess.com never rate-limits serial requests
             return months.reduce(function(p, u){ return p.then(function(){ return get(u, "application/json").then(function(mo){
