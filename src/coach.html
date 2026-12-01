@@ -945,6 +945,44 @@ html.pzs .pzst2{margin:1px 10px;font-size:13px;gap:2px 10px}html.pzs .pzst2 .pzr
   .pfront .bctl{flex-wrap:wrap;overflow-x:visible;justify-content:flex-start}
   .pfront>.tdrill,.pfront>#sight{margin-left:0;margin-right:0}
 }
+/* v112: phone focus layout (< 600px only; 600px and up are unchanged).
+   Above the board: the page tabs and one status line (Pip). The Train/Puzzles/Spar switch, Resume spar and
+   the challenge banner move below the board with flex `order`; the DOM is unchanged, so the sight panel
+   still docks after .wubar (block82) and nothing that arrives late (the banner at load + 3.5 s) moves the board.
+   Order: [board, controls, caption] 0, [switch, Resume spar] 1, [drill card, docked sight drill, study panel, ...] 2, [banner] 3.
+   Type: body 13, small 12, card header 18; nothing under 12. Tap targets: primary 48, secondary 44. */
+@media (max-width:599.98px){
+  .pfront>#bctl~*:not(.mribbon):not(.mline){order:2}
+  .pfront>.toprow,.pfront>.sparresume{order:1}
+  .pfront>.pbanner{order:3}
+  .pfront>.toprow{position:static}
+
+  /* status line: Pip's avatar and the message pill share one 48px row */
+  .sgb.sgb-inline{height:48px}
+  html.barin .pipbn:not(.fixed){height:44px!important;margin-top:-50px;padding:0 0 0 4px;gap:2px;font-size:13px}
+  html.barin .pipbn:not(.fixed) .pbnt{max-height:44px}
+  .pipbn .pbni{font-size:13px!important}
+  .pipbn .pbcar{width:32px;height:44px;background:none;border-radius:0}
+  .pipbn .pbnm,.pipbn .pipact{min-height:44px;padding:0 14px;font-size:13px}
+
+  /* caption under the board: one line, tap to read all of it (block84) */
+  .mline{-webkit-line-clamp:1;font-size:13px;cursor:pointer}
+  .mline.mopen{-webkit-line-clamp:unset;display:block}
+
+  /* tap targets */
+  .pfront .bctl button,.screens button,.sparresume button,.pbs .pbb,.pbs .pbx,.tdr button{min-height:44px;font-size:13px}
+  .pfront .bctl button{padding-top:0;padding-bottom:0}
+  .pbanner{height:44px}
+  .pbs .pbt{font-size:13px}
+  .tdb{min-height:48px}
+
+  /* type scale */
+  .tdh b{font-size:18px}
+  .tdh span,.tdl,.tdb small,.tdt small,.tray .adv{font-size:12px}
+  .tdb b{font-size:13px}
+  /* board coordinates: 13.5 of the 400-unit viewBox is 12px or more on a board 356px or wider */
+  #board text[font-size="10"],#board text[font-size="11"]{font-size:13.5px}
+}
 </style>
 
 <div class="app">
@@ -8646,6 +8684,16 @@ window.__cyc = (function(){
       d.insertBefore(b, d.querySelector(".mtpull") || s);
     }, 500);
     window.__providers = {list:PROVIDERS, pull:pullAll};
+  })();
+  // ================= v112: the caption under the board shows one line on phones; tap it to read the rest =================
+  (function(){
+    var line = document.querySelector(".pfront .mline"); if (!line) return;
+    line.setAttribute("role", "button"); line.tabIndex = 0; line.setAttribute("aria-expanded", "false");
+    function set(on){ line.classList.toggle("mopen", on); line.setAttribute("aria-expanded", on ? "true" : "false"); }
+    line.addEventListener("click", function(){ set(!line.classList.contains("mopen")); });
+    line.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); set(!line.classList.contains("mopen")); } });
+    // new text (block60 rewrites data-k with it) starts collapsed again
+    try { new MutationObserver(function(){ set(false); }).observe(line, {attributes:true, attributeFilter:["data-k"]}); } catch (e) {}
   })();
 
 })();
