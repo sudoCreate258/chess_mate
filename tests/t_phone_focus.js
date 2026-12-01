@@ -4,7 +4,8 @@
 // visible without scrolling and >= 48px tall; secondary buttons (controls, Train/Puzzles/Spar, Pip's Start) >= 44px;
 // no rendered text under 12px on the Play page (board coordinates scaled by the SVG's CTM); no horizontal scroll;
 // the caption is one line and a tap expands it; the rows moved below the fold (banner, last drill button) scroll into view. At 360x780 a docked sight drill keeps the rules and the main board
-// still takes the tap; Puzzles and Spar keep the 12px floor. At 900x700 and 768x1024 every .pfront child has the same box with and without css41.
+// still takes the tap; Puzzles and Spar keep the 12px floor. With Resume spar
+// showing (360x780, 412x915) the first drill button stays above the fold and no other row changes size. At 900x700 and 768x1024 every .pfront child has the same box with and without css41.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('./lib/pw');
 const { boardStill } = require('./lib/board');
@@ -95,6 +96,29 @@ const geo = p => p.evaluate(() => {
       await p.waitForFunction(() => window.__prophy.state().stage === 2, null, { timeout: 5000 }).catch(() => fail(`${tag} docked: tap on the main board did not reach the drill`));
       console.log(`${tag} docked: board at ${Math.round(d.board.t)}, sight ${Math.round(d.sight.t)}.., tap reached stage 2`);
     }
+    await p.close();
+  }
+
+  // Resume spar showing (a spar paused by a programmatic Stop, as Study does): one 44-50px row, the first drill
+  // button still above the fold, the row inside the screen, and no other row changes size
+  for (const [w, h] of [[360, 780], [412, 915]]) {
+    const p = await open(w, h, 'ship.html'), tag = `${w}x${h} resume`;
+    const sizes = () => p.evaluate(() => Object.fromEntries(['.pfront>.toprow', '#bctl', '.pfront>.bwrap', '.tdrill .tdb:first-child', '.pfront>.sgb'].map(s => [s, Math.round(document.querySelector(s).getBoundingClientRect().height)])));
+    const s0 = await sizes();
+    await p.evaluate(() => document.getElementById('scSpar').click()); await p.waitForTimeout(500);
+    await p.evaluate(() => document.getElementById('vsNew').click()); await p.waitForTimeout(1500);
+    await p.evaluate(() => document.getElementById('vsStop').click()); await p.waitForTimeout(300); // untrusted click = paused, not ended
+    await p.evaluate(() => document.getElementById('scTrain').click()); await p.waitForTimeout(1500);
+    const r = await p.evaluate(() => { const b = e => { const r = e.getBoundingClientRect(); return { t: r.top, b: r.bottom, l: r.left, r: r.right, h: r.height }; };
+      const s = document.querySelector('.sparresume'); return { row: b(s), btns: [...s.querySelectorAll('button')].map(x => x.getBoundingClientRect().height), drill: b(document.querySelector('.tdrill .tdb:first-child')), sw: document.documentElement.scrollWidth }; });
+    if (!r.row.h) fail(`${tag}: Resume spar row did not show`);
+    if (r.drill.b > h) fail(`${tag}: first drill button bottom ${r.drill.b} > ${h}`);
+    if (r.row.h > 50.5) fail(`${tag}: Resume spar row ${r.row.h}px, want one row (<= 50)`);
+    if (r.row.l < 0 || r.row.r > w + 0.5 || r.sw > w) fail(`${tag}: Resume spar row outside the screen ${JSON.stringify(r.row)}`);
+    if (r.btns.some(x => x < 43.5)) fail(`${tag}: Resume spar buttons ${r.btns}`);
+    const s1 = await sizes(), changed = Object.keys(s0).filter(k => s0[k] !== s1[k]);
+    if (changed.length) fail(`${tag}: other rows changed size: ${changed.map(k => k + ' ' + s0[k] + '->' + s1[k]).join(', ')}`);
+    console.log(`${tag}: row ${Math.round(r.row.h)}px, first drill button bottom ${Math.round(r.drill.b)}`);
     await p.close();
   }
 
