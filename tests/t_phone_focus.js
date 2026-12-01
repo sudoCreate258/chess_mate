@@ -3,8 +3,8 @@
 // board full width with its top <= 150; the first Drill now button (.tdrill .tdb:first-child, the green one) fully
 // visible without scrolling and >= 48px tall; secondary buttons (controls, Train/Puzzles/Spar, Pip's Start) >= 44px;
 // no rendered text under 12px on the Play page (board coordinates scaled by the SVG's CTM); no horizontal scroll;
-// the caption is one line and a tap expands it. At 360x780 a docked sight drill keeps the rules and the main board
-// still takes the tap. At 900x700 and 768x1024 every .pfront child has the same box with and without css41.
+// the caption is one line and a tap expands it; the rows moved below the fold (banner, last drill button) scroll into view. At 360x780 a docked sight drill keeps the rules and the main board
+// still takes the tap; Puzzles and Spar keep the 12px floor. At 900x700 and 768x1024 every .pfront child has the same box with and without css41.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('./lib/pw');
 const { boardStill } = require('./lib/board');
@@ -64,8 +64,22 @@ const geo = p => p.evaluate(() => {
     if (open1.x !== 'true' || open1.cut || open1.h <= g.mline.h) fail(`${tag}: caption did not expand ${JSON.stringify(open1)}`);
     await p.locator('.pfront .mline').click(); await p.waitForTimeout(100);
     if (await p.evaluate(() => document.querySelector('.pfront .mline').getAttribute('aria-expanded')) !== 'false') fail(`${tag}: caption did not collapse`);
+    // everything below the fold is reachable: scroll the Play page to the end
+    await p.mouse.move(w / 2, h - 80); await p.mouse.wheel(0, 3000); await p.waitForTimeout(400);
+    const end = await p.evaluate(() => { const v = s => { const e = document.querySelector(s); if (!e || !e.getBoundingClientRect().height) return null; const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 0.5; };
+      return { banner: v('.pfront>.pbanner'), last: v('.tdrill .tdb:last-child'), top: document.querySelector('.pg-play').scrollTop }; });
+    if (end.banner === false || end.last === false) fail(`${tag}: rows below the fold cannot be scrolled into view ${JSON.stringify(end)}`);
+    await p.evaluate(() => { document.querySelector('.pg-play').scrollTop = 0; }); await p.waitForTimeout(100);
+    console.log(`${tag}: scrolled ${end.top}px to reach the banner and the last drill button`);
     console.log(`${tag}: board ${Math.round(g.board.w)} at ${Math.round(g.board.t)}, drill button ${Math.round(g.drill.t)}..${Math.round(g.drill.b)}, caption ${Math.round(g.mline.h)}px -> ${Math.round(open1.h)}px`);
 
+    if (w === 360) for (const id of ['scPuz', 'scSpar', 'scTrain']) { // the other Play screens keep the 12px floor
+      await p.evaluate(i => document.getElementById(i).click(), id); await p.waitForTimeout(1500);
+      const s = await geo(p);
+      if (s.small.length) fail(`${tag} ${id}: text under 12px: ${s.small.slice(0, 5).join(' | ')}`);
+      if (s.hscroll) fail(`${tag} ${id}: horizontal scroll`);
+      console.log(`${tag} ${id}: board at ${Math.round(s.board.t)}, no text under 12px`);
+    }
     if (w === 360) { // docked sight drill: same rules, the main board still plays
       await p.locator('.tdb', { hasText: 'Prophylaxis' }).click();
       await p.waitForFunction(() => { const s = window.__prophy && window.__prophy.state(); return s && s.stage === 1; }, null, { timeout: 40000 });
