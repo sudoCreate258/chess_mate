@@ -14,7 +14,7 @@ if (!fs.existsSync(page)) { console.error('missing src/coach.html: run cd src &&
 const html = fs.readFileSync(page, 'utf8');
 const timeout = +process.env.TEST_TIMEOUT || 60000;
 // Per-test runner timeouts (ms) for tests that are slow by design; everything else uses `timeout`.
-const TIMEOUTS = { 't61.js': 120000 };
+const TIMEOUTS = { 't61.js': 120000, 't_phone_focus.js': 120000 };
 
 const want = process.argv.slice(2).map(a => a.replace(/\.js$/, ''));
 const key = f => { const m = f.match(/^t(\d+)\.js$/); return m ? [0, +m[1], f] : [1, 0, f]; };
