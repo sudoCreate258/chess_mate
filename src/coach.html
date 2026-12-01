@@ -978,6 +978,10 @@ html.pzs .pzst2{margin:1px 10px;font-size:13px;gap:2px 10px}html.pzs .pzst2 .pzr
   .pbanner{height:44px}
   .pbs .pbt{font-size:13px}
   .tdb{min-height:48px}
+  /* Resume spar: one row (message cut with an ellipsis, buttons inline) so it never pushes Drill now past the fold */
+  .sparresume{flex-wrap:nowrap;justify-content:flex-start;gap:6px;padding:2px 4px 2px 10px;margin:2px 0;width:calc(100% - 16px);box-sizing:border-box;align-self:center}
+  .sparresume>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+  .sparresume button{flex:none;padding:0 10px}
 
   /* type scale */
   .tdh b{font-size:18px}
