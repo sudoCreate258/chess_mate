@@ -1,0 +1,3 @@
+/* v113: the puzzle prompt line above the board (block85). One line, 13px; never wraps. */
+.pzlm{flex:none;box-sizing:border-box;width:calc(100% - 16px);align-self:center;margin:0 0 2px;padding:0 4px;font:600 13px/20px var(--font-b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.pzlm[hidden]{display:none}
