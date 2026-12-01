@@ -8742,7 +8742,7 @@ window.__cyc = (function(){
         if (n) { none = false; b.addEventListener("click", function(){ go(t[0]); }); } else b.disabled = true;
         d.appendChild(b);
       });
-      if (none) d.appendChild(el("small", "", "No puzzles with these themes yet. Import a Lichess puzzle pack; its pin and capturing-the-defender tags fill these."));
+      if (none) { var n = el("small", "", "No puzzles with these themes yet. Import a Lichess puzzle pack; its pin and capturing-the-defender tags fill these."); n.style.fontSize = "12px"; d.appendChild(n); } // .mtsec small inherits about 10.4px
       var data = ex.querySelector(".mtdata"); ex.insertBefore(d, data || null);
     }
     setInterval(function(){
