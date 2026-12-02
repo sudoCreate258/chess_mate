@@ -1,6 +1,9 @@
 <title>Twin Coach</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<!-- web fonts never block the first paint: the sheet loads as media=print (not render-blocking) and switches to all once it has loaded;
+     until then, and offline, the --font-* stacks fall back to system fonts (display=swap swaps the web fonts in) -->
+<link id="gfonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" media="print">
+<script>(function(l){ if (!l) return; function on(){ l.media = "all"; } if (l.sheet) on(); else l.addEventListener("load", on); })(document.getElementById("gfonts"));</script>
 <style>
 /* Layout: avatar + twin synopsis in a left rail, prompt thread on the right; stacks on phones.
    Palette: board-ink (bg), bone (light half = Twin), pitch (dark half = Shadow), brass (accent), signal (warning). */
