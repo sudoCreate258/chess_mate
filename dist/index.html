@@ -1,7 +1,10 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Twin Coach</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<!-- web fonts never block the first paint: the sheet loads as media=print (not render-blocking) and switches to all once it has loaded;
+     until then, and offline, the --font-* stacks fall back to system fonts (display=swap swaps the web fonts in) -->
+<link id="gfonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" media="print">
+<script>(function(l){ if (!l) return; function on(){ l.media = "all"; } if (l.sheet) on(); else l.addEventListener("load", on); })(document.getElementById("gfonts"));</script>
 <style>
 /* Layout: avatar + twin synopsis in a left rail, prompt thread on the right; stacks on phones.
    Palette: board-ink (bg), bone (light half = Twin), pitch (dark half = Shadow), brass (accent), signal (warning). */
