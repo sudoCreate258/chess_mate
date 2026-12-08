@@ -5861,8 +5861,8 @@ window.__cyc = (function(){
     function compute(done){
       if (busy) return; busy = true; var gs = allGames(), i = 0; rows = [];
       (function step(){
-        var t0 = Date.now();
-        while (i < gs.length && Date.now() - t0 < 30) {
+        var now = function(){ return window.performance ? performance.now() : Date.now(); }, t0 = now(); // performance.now: keeps the 30 ms slices when Date is frozen (tests fix the clock)
+        while (i < gs.length && now() - t0 < 30) {
           var g = gs[i++], st = null; try { st = styleOf(g); } catch (e) {}
           if (st && st.n >= 8) rows.push({g:g, s:st, win:g[3] === "W" ? 1 : g[3] === "D" ? .5 : 0});
         }
