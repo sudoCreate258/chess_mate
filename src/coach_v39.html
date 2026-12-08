@@ -2180,7 +2180,14 @@ window.__cyc = (function(){
     });
     return out;
   }
+  // A pgn record replays the whole game to reach the puzzle (slow on phones: ~7 ms each). Store the start position instead;
+  // packToPuzzles gives the same puzzle for both forms. BAKED is kept in this form too.
+  function compactRecord(r){
+    if (!r || !r.pgn) return r; var st = null; try { st = startFromRecord(r); } catch (e) {} if (!st) return null; // no puzzle either way
+    var o = {id:r.id}; if (r.source) o.source = r.source; o.fen = st.fen; o.sanMoves = [st.san]; if (r.rating != null) o.rating = r.rating; o.themes = r.themes; return o;
+  }
   var packSaved = []; try { packSaved = JSON.parse(localStorage.getItem("twincoach-pack") || "[]"); } catch (e) {}
+  if (packSaved.some(function(r){ return r && r.pgn; })) { packSaved = packSaved.map(compactRecord).filter(Boolean); try { localStorage.setItem("twincoach-pack", JSON.stringify(packSaved)); } catch (e) {} } // one-time migration
   PUZZLES.forEach(function(p){ p.tags = motifsOf(p); });
   packToPuzzles(packSaved).forEach(function(p){ if (!p.tags.length) p.tags = ["Tactic"]; PUZZLES.push(p); });
   function refreshThemeOptions(){
@@ -2201,7 +2208,7 @@ window.__cyc = (function(){
           var pack = JSON.parse(rd.result); var add = packToPuzzles(pack); if (!add.length) { pzMsg.textContent = "No usable puzzles in that file."; return; }
           var have = {}; PUZZLES.forEach(function(p){ have[p.id] = 1; }); var fresh = add.filter(function(p){ return !have[p.id]; });
           fresh.forEach(function(p){ PUZZLES.push(p); }); refreshThemeOptions();
-          var keep = []; try { keep = JSON.parse(localStorage.getItem("twincoach-pack") || "[]"); } catch (e) {} pack.forEach(function(r){ if (!keep.some(function(k){ return k.id === r.id; })) keep.push(r); });
+          var keep = []; try { keep = JSON.parse(localStorage.getItem("twincoach-pack") || "[]"); } catch (e) {} pack.forEach(function(r){ if (!keep.some(function(k){ return k.id === r.id; })) { var cr = compactRecord(r); if (cr) keep.push(cr); } });
           try { localStorage.setItem("twincoach-pack", JSON.stringify(keep.slice(-1500))); } catch (e) {}
           pzMsg.textContent = "Imported " + fresh.length + " puzzles (" + (add.length - fresh.length) + " already there). They use only the first move of each Lichess solution.";
         } catch (e) { pzMsg.textContent = "That file is not a puzzle pack."; }
